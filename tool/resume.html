@@ -87,11 +87,17 @@
         .brand {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             font-family: var(--font-mono);
-            font-size: 0.9rem;
+            font-size: 1.1rem;
             font-weight: 500;
             color: var(--text);
+        }
+
+        .brand-credit {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 400;
         }
 
         .brand-mark {
@@ -208,7 +214,7 @@
                 grid-template-columns: 1fr;
             }
             .brand {
-                font-size: 0.85rem;
+                font-size: 1rem;
             }
             .topbar-actions {
                 width: 100%;
@@ -715,6 +721,7 @@
             <div class="brand">
                 <span class="brand-mark">&gt;</span>
                 <span>resume.studio</span>
+                <span class="brand-credit">by NetAnkur</span>
             </div>
             <div class="topbar-actions">
                 <button type="button" class="btn mobile-only" id="mobilePreviewBtn">Preview</button>
