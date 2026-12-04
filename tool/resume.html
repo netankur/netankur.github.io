@@ -3,464 +3,1501 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Your streamlined solution for crafting a polished and comprehensive resume document. It simplifies the process by guiding you through inputting essential details like personal information, academic background, work experience, and other pertinent information into a user-friendly interface." />
-    <meta name="author" content="Netankur" />
-    <meta name="keywords" content="Resume Builder">
+    <meta name="description" content="Privacy-first, single-file resume builder with live A4 preview, custom fields, table/bullet styles, and Google Fonts." />
+    <meta name="keywords" content="resume builder, cv maker, free resume maker, privacy-first resume, A4 resume, NetAnkur" />
+    <meta name="author" content="NetAnkur" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://netankur.github.io/tool/resume.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://netankur.github.io/tool/resume.html" />
+    <meta property="og:title" content="Resume Builder — NetAnkur" />
+    <meta property="og:description" content="Privacy-first, single-file resume builder with live A4 preview, custom fields, table/bullet styles, and Google Fonts." />
+    <meta property="og:image" content="https://netankur.github.io/assets/img/resume.png" />
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://netankur.github.io/tool/resume.html" />
+    <meta property="twitter:title" content="Resume Builder — NetAnkur" />
+    <meta property="twitter:description" content="Privacy-first, single-file resume builder with live A4 preview, custom fields, table/bullet styles, and Google Fonts." />
+    <meta property="twitter:image" content="https://netankur.github.io/assets/img/resume.png" />
     <link rel="icon" type="image/x-icon" href="../home/assets/img/favicon.ico" />
-    <title>Resume Builder</title>
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-    
+    <title>Resume Builder — NetAnkur</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&family=Lato:wght@400;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Open+Sans:wght@400;600&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@600;700&family=Roboto:wght@400;500;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
     <style>
-        body {
-            background-color: #000000;
-            color: #ffffff;
-            padding-bottom: 30px;
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
         }
-        
-        .form-group label {
-            color: #ffffff;
+
+        :root {
+            --bg: #141415;
+            --surface: #19191b;
+            --surface-raised: #232325;
+            --text: #ededed;
+            --text-dim: #a1a1a6;
+            --text-muted: #85858b;
+            --line: rgba(237, 237, 237, 0.12);
+            --line-light: rgba(237, 237, 237, 0.08);
+            --accent: #f59e0b;
+            --accent-ink: #141415;
+            --danger: #e5484d;
+            --font-ui: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+            --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+            /* Resume Paper Variables (customisable) */
+            --paper-heading-font: "IBM Plex Serif", Georgia, serif;
+            --paper-body-font: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+            --paper-title-size: 20px;
+            --paper-heading-size: 14px;
+            --paper-size: 13px;
         }
-        
-        .form-control {
-            background-color: #444;
-            color: #ffffff;
-            border-color: #555;
+
+        html, body {
+            height: 100%;
+            font-family: var(--font-ui);
+            font-size: 14px;
+            background: var(--bg);
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
         }
-        
-        .form-control:focus {
-            background-color: #555;
-            border-color: #888;
-            color: #ffffff;
+
+        /* --- App Shell --- */
+        .app {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
         }
-        
+
+        .topbar {
+            height: 52px;
+            padding: 0 20px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--line-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+            gap: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .brand-mark {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 32px;
+            padding: 0 12px;
+            font-family: var(--font-ui);
+            font-size: 0.85rem;
+            font-weight: 500;
+            border-radius: 6px;
+            border: 1px solid var(--line-light);
+            background: var(--surface-raised);
+            color: var(--text);
+            cursor: pointer;
+            transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease), color 0.15s var(--ease);
+        }
+
+        .btn:hover {
+            background: #2c2c30;
+            border-color: var(--line);
+        }
+
         .btn-primary {
-            background-color: #007bff;
-            border-color: #007bff;
+            background: var(--text);
+            color: var(--bg);
+            border-color: transparent;
         }
-        
+
         .btn-primary:hover {
-            background-color: #0056b3;
-            border-color: #0056b3;
+            background: var(--accent);
+            color: var(--accent-ink);
         }
-        
-        .btn-outline-secondary {
+
+        .btn-danger {
+            color: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: rgba(229, 72, 77, 0.12);
+            border-color: rgba(229, 72, 77, 0.3);
+        }
+
+        .btn-sm {
+            height: 28px;
+            padding: 0 10px;
+            font-size: 0.8rem;
+        }
+
+        /* --- Workspace Split --- */
+        .workspace {
+            display: grid;
+            grid-template-columns: 440px 1fr;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .mobile-only {
+            display: none;
+        }
+
+        @media (max-width: 960px) {
+            .mobile-only {
+                display: inline-flex;
+            }
+            .app { height: auto; min-height: 100vh; overflow: visible; }
+            .topbar {
+                height: auto;
+                min-height: 52px;
+                padding: 8px 12px;
+                flex-wrap: wrap;
+                gap: 8px;
+                position: sticky;
+                top: 0;
+                z-index: 100;
+            }
+            .topbar-actions {
+                flex-wrap: wrap;
+            }
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+            .editor {
+                border-right: none;
+                border-bottom: 1px solid var(--line-light);
+                padding: 12px;
+            }
+            .preview-pane {
+                display: none;
+            }
+            .app.mobile-preview .editor {
+                display: none;
+            }
+            .app.mobile-preview .preview-pane {
+                display: flex;
+                min-height: calc(100vh - 52px);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            .brand {
+                font-size: 0.85rem;
+            }
+            .topbar-actions {
+                width: 100%;
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 6px;
+            }
+            .topbar-actions .btn {
+                justify-content: center;
+                height: 36px;
+                padding: 0 8px;
+                font-size: 0.78rem;
+                white-space: nowrap;
+            }
+        }
+
+        /* --- Editor Sidebar --- */
+        .editor {
+            background: var(--surface);
+            border-right: 1px solid var(--line-light);
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .panel {
+            border: 1px solid var(--line-light);
+            border-radius: 8px;
+            background: var(--bg);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 12px 16px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--line-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .panel-title {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel-title svg {
+            color: var(--text-muted);
+            width: 15px;
+            height: 15px;
+        }
+
+        .panel-body {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .panel.collapsed .panel-body {
+            display: none;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .field label {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            font-weight: 400;
+        }
+
+        input[type="text"],
+        input[type="tel"],
+        input[type="email"],
+        input[type="date"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--line-light);
+            border-radius: 6px;
+            color: var(--text);
+            font-family: var(--font-ui);
+            font-size: 0.85rem;
+            padding: 8px 10px;
+            outline: none;
+            transition: border-color 0.15s var(--ease), background-color 0.15s var(--ease);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--accent);
+            background: var(--surface-raised);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 68px;
+            line-height: 1.5;
+        }
+
+        /* File Upload Button */
+        .file-upload-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .file-upload-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 34px;
+            padding: 0 12px;
+            background: var(--surface);
+            border: 1px dashed var(--line);
+            border-radius: 6px;
+            color: var(--text);
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: border-color 0.15s var(--ease), background-color 0.15s var(--ease);
+        }
+
+        .file-upload-btn:hover {
+            border-color: var(--accent);
+            background: var(--surface-raised);
+        }
+
+        .file-upload-input {
+            display: none;
+        }
+
+        /* List Builder */
+        .list-input-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .item-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .item-chip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 6px 10px;
+            background: var(--surface);
+            border: 1px solid var(--line-light);
+            border-radius: 6px;
+            font-size: 0.8rem;
+            color: var(--text);
+        }
+
+        .item-chip span {
+            flex: 1;
+            word-break: break-word;
+        }
+
+        .item-remove {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1rem;
+            line-height: 1;
+            padding: 2px 4px;
+        }
+
+        .item-remove:hover {
+            color: var(--danger);
+        }
+
+        /* Custom Section Card */
+        .custom-block {
+            padding: 12px;
+            background: var(--surface);
+            border: 1px solid var(--line-light);
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .custom-block-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        /* --- Preview Pane --- */
+        .preview-pane {
+            background: #0e0e10;
+            overflow-y: auto;
+            padding: 32px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        @media (max-width: 960px) {
+            .preview-pane { padding: 12px; }
+            .paper {
+                padding: 24px 18px;
+                min-height: auto;
+                overflow-wrap: break-word;
+                word-wrap: break-word;
+            }
+            .paper-photo {
+                width: 76px;
+                height: 96px;
+            }
+            .paper-personal-table td:first-child {
+                width: auto;
+                white-space: nowrap;
+                padding-right: 12px;
+            }
+        }
+
+        /* A4 Paper Sheet */
+        .paper {
+            width: 794px;
+            min-height: 1123px;
+            flex-shrink: 0;
+            background: #ffffff;
+            color: #171717;
+            padding: 44px 48px;
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+            font-family: var(--paper-body-font);
+            font-size: var(--paper-size);
+            line-height: 1.5;
+            outline: none;
+            transform-origin: top center;
+        }
+
+        .paper[contenteditable="true"] {
+            box-shadow: 0 0 0 2px var(--accent), 0 12px 36px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Resume Document Styling */
+        .paper h1, .paper h2, .paper h3 {
+            font-family: var(--paper-heading-font);
+        }
+        .paper h1 {
+            text-align: center;
+            font-size: var(--paper-title-size);
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            margin-bottom: 16px;
+            color: #111111;
+        }
+
+        .paper-header-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 14px;
+        }
+
+        .paper-header-table td {
+            vertical-align: top;
+        }
+
+        .paper h3 {
+            font-size: 1.2em;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #111111;
+        }
+
+        .paper-photo {
+            width: 100px;
+            height: 125px;
+            object-fit: cover;
+            border: 1.5px solid #222222;
+            display: block;
+            margin-left: auto;
+        }
+
+        .paper-section {
+            margin-top: 14px;
+        }
+
+        .paper h2 {
+            font-size: var(--paper-heading-size);
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: #111111;
+        }
+
+        .paper.style-classic h2 {
+            font-style: italic;
+            text-decoration: underline;
+        }
+
+        .paper.style-minimal h2 {
+            border-bottom: 1px solid #d4d4d8;
+            padding-bottom: 3px;
+        }
+
+        .paper.style-accent h2 {
+            border-left: 3px solid #171717;
+            padding-left: 8px;
+        }
+
+        .paper ul {
+            margin: 4px 0 8px 20px;
+        }
+
+        .paper.bullet-disc ul { list-style-type: disc; }
+        .paper.bullet-circle ul { list-style-type: circle; }
+        .paper.bullet-square ul { list-style-type: square; }
+        .paper.bullet-dash ul,
+        .paper.bullet-arrow ul {
+            list-style: none;
+            margin-left: 4px;
+        }
+        .paper.bullet-dash ul li::before {
+            content: '– ';
+            margin-right: 4px;
+        }
+        .paper.bullet-arrow ul li::before {
+            content: '› ';
+            margin-right: 4px;
+            font-weight: 700;
+        }
+
+        .paper li {
+            margin-bottom: 3px;
+        }
+
+        .paper-data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 6px;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .paper-data-table th,
+        .paper-data-table td {
+            border: 1px solid #d4d4d8;
+            padding: 6px 10px;
+            text-align: center;
+        }
+
+        .paper-data-table th {
+            background: #f4f4f5;
+            font-weight: 600;
+        }
+
+        .paper.table-minimal .paper-data-table th,
+        .paper.table-minimal .paper-data-table td {
+            border: none;
+            border-bottom: 1px solid #d4d4d8;
+            background: transparent;
+        }
+        .paper.table-minimal .paper-data-table th {
+            border-bottom: 1.5px solid #171717;
+        }
+
+        .paper.table-striped .paper-data-table th,
+        .paper.table-striped .paper-data-table td {
+            border: none;
+            border-bottom: 1px solid #e4e4e7;
+        }
+        .paper.table-striped .paper-data-table tbody tr:nth-child(even) {
+            background: #f4f4f5;
+        }
+
+        .paper.table-borderless .paper-data-table th,
+        .paper.table-borderless .paper-data-table td {
+            border: none;
+            background: transparent;
+            padding: 4px 10px 4px 0;
+        }
+        .paper.table-borderless .paper-data-table th {
+            border-bottom: 1px solid #171717;
+        }
+
+        .paper.table-dark-header .paper-data-table th {
+            background: #171717;
             color: #ffffff;
-            border-color: #6c757d;
+            border-color: #171717;
         }
-        
-        .btn-outline-secondary:hover {
-            color: #ffffff;
-            background-color: #6c757d;
-            border-color: #6c757d;
+        .paper.table-dark-header .paper-data-table td {
+            border: 1px solid #d4d4d8;
         }
-        
-        .btn-outline-danger {
-            color: #dc3545;
-            border-color: #dc3545;
+
+        .paper.table-outlined .paper-data-table {
+            border: 1.5px solid #171717;
         }
-        
-        .btn-outline-danger:hover {
-            color: #ffffff;
-            background-color: #dc3545;
-            border-color: #dc3545;
+        .paper.table-outlined .paper-data-table th {
+            background: #f4f4f5;
+            border: none;
+            border-bottom: 1.5px solid #171717;
         }
-        
-        .input-group-text {
-            background-color: #444;
-            border-color: #555;
-            color: #ffffff;
+        .paper.table-outlined .paper-data-table td {
+            border: none;
+            border-bottom: 1px solid #e4e4e7;
         }
-        
-        .input-group-text i {
-            color: #007bff;
+
+        .paper-personal-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 4px;
+        }
+
+        .paper-personal-table td {
+            padding: 2px 8px 2px 0;
+            vertical-align: top;
+        }
+
+        .paper-personal-table td:first-child {
+            width: 150px;
+            font-weight: 600;
+        }
+
+        .paper-footer {
+            margin-top: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .paper-signature {
+            max-width: 140px;
+            max-height: 60px;
+            object-fit: contain;
+        }
+
+        /* --- Print Styles --- */
+        @media print {
+            @page {
+                size: A4;
+                margin: 12mm;
+            }
+            html, body, .app, .workspace, .preview-pane {
+                background: #ffffff !important;
+                height: auto !important;
+                min-height: 0 !important;
+                overflow: visible !important;
+                display: block !important;
+                padding: 0 !important;
+            }
+            .topbar, .editor {
+                display: none !important;
+            }
+            .paper {
+                box-shadow: none !important;
+                padding: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-height: 0 !important;
+                height: auto !important;
+                transform: none !important;
+                margin-bottom: 0 !important;
+            }
+            .paper-data-table th,
+            .paper-data-table tr {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .paper-section,
+            .paper-header-table,
+            .paper-footer,
+            .paper-data-table tr {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            .paper h1,
+            .paper h2 {
+                break-after: avoid;
+                page-break-after: avoid;
+            }
         }
     </style>
 </head>
 <body>
-
-<div class="container mt-5">
-    <h2 class="mb-4">Resume Builder</h2>
-    <form id="userForm">
-        <div class="form-group">
-            <label for="heading">Heading</label>
-            <input type="text" class="form-control" id="heading" value="RESUME">
-        </div>
-        <div class="form-group">
-            <label for="name"><i class="fas fa-user"></i> Enter Your Name</label>
-            <input type="text" class="form-control" id="name">
-        </div>
-        <div class="form-group">
-            <label for="houseNo"><i class="fas fa-home"></i> House No.</label>
-            <input type="text" class="form-control" id="houseNo">
-        </div>
-        <div class="form-group">
-            <label for="landmark"><i class="fas fa-map-marker-alt"></i> Landmark / Near by / Gali no.</label>
-            <input type="text" class="form-control" id="landmark">
-        </div>
-        <div class="form-group">
-            <label for="area"><i class="fas fa-map"></i> Area / Locality</label>
-            <input type="text" class="form-control" id="area">
-        </div>
-        <div class="form-group">
-            <label for="state"><i class="fas fa-map-signs"></i> State / City</label>
-            <input type="text" class="form-control" id="state">
-        </div>
-        <div class="form-group">
-            <label for="pincode"><i class="fas fa-mail-bulk"></i> Pincode</label>
-            <input type="text" class="form-control" id="pincode">
-        </div>
-        <div class="form-group">
-            <label for="mobile"><i class="fas fa-phone"></i> Mobile No.</label>
-            <input type="tel" class="form-control" id="mobile">
-        </div>
-        
-        <div class="form-group">
-            <label for="qualification"><i class="fas fa-graduation-cap"></i> Academic Qualification</label>
-            <div class="input-group mb-2">
-                <input type="text" class="form-control" id="qualification" placeholder="10th passed from CBSC board (2015)">
-                <div class="input-group-append">
-                    <button class="btn btn-outline-secondary" type="button" onclick="addQualification()">+</button>
-                </div>
+    <div class="app">
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-mark">&gt;</span>
+                <span>resume.studio</span>
             </div>
-            <ul id="qualificationList"></ul>
-        </div>
-
-        <div class="form-group">
-            <label for="otherQualification"><i class="fas fa-user-graduate"></i> Other Qualification</label>
-            <div class="input-group mb-2">
-                <input type="text" class="form-control" id="otherQualification" placeholder="Other Qualification">
-                <div class="input-group-append">
-                    <button class="btn btn-outline-secondary" type="button" onclick="addOtherQualification()">+</button>
-                </div>
+            <div class="topbar-actions">
+                <button type="button" class="btn mobile-only" id="mobilePreviewBtn">Preview</button>
+                <button type="button" class="btn" id="toggleEditBtn">Edit Preview</button>
+                <button type="button" class="btn btn-danger" id="resetBtn">Reset</button>
+                <button type="button" class="btn btn-primary" id="printBtn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                    <span>Print / PDF</span>
+                </button>
             </div>
-            <ul id="otherQualificationList"></ul>
-        </div>
+        </header>
 
-        <div class="form-group">
-            <label for="workExperience"><i class="fas fa-briefcase"></i> Work Experience</label>
-            <div class="input-group mb-2">
-                <input type="text" class="form-control" id="workExperience" placeholder="Work Experience">
-                <div class="input-group-append">
-                    <button class="btn btn-outline-secondary" type="button" onclick="addWorkExperience()">+</button>
+        <div class="workspace">
+            <aside class="editor" id="editorForm">
+                <!-- Typography & Layout -->
+                <div class="panel">
+                    <div class="panel-header" onclick="togglePanel(this)">
+                        <span class="panel-title">Typography &amp; Layout</span>
+                        <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">Style</span>
+                    </div>
+                    <div class="panel-body">
+                        <div class="grid-2">
+                            <div class="field">
+                                <label for="headingFont">Heading / Title Font</label>
+                                <select id="headingFont">
+                                    <option value="system-ui, -apple-system, sans-serif">System Default (Sans)</option>
+                                    <option value="Georgia, 'Times New Roman', serif">System Default (Serif)</option>
+                                    <option value="'IBM Plex Serif', Georgia, serif" selected>IBM Plex Serif</option>
+                                    <option value="'IBM Plex Sans', sans-serif">IBM Plex Sans</option>
+                                    <option value="'Inter', sans-serif">Inter</option>
+                                    <option value="'Lora', Georgia, serif">Lora</option>
+                                    <option value="'Merriweather', Georgia, serif">Merriweather</option>
+                                    <option value="'Playfair Display', Georgia, serif">Playfair Display</option>
+                                    <option value="'PT Serif', Georgia, serif">PT Serif</option>
+                                    <option value="'Roboto', sans-serif">Roboto</option>
+                                    <option value="'Lato', sans-serif">Lato</option>
+                                    <option value="'Open Sans', sans-serif">Open Sans</option>
+                                    <option value="'Source Sans 3', sans-serif">Source Sans 3</option>
+                                    <option value="'IBM Plex Mono', monospace">IBM Plex Mono</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="bodyFont">Body Font</label>
+                                <select id="bodyFont">
+                                    <option value="system-ui, -apple-system, sans-serif">System Default (Sans)</option>
+                                    <option value="Georgia, 'Times New Roman', serif">System Default (Serif)</option>
+                                    <option value="'IBM Plex Sans', sans-serif" selected>IBM Plex Sans</option>
+                                    <option value="'IBM Plex Serif', Georgia, serif">IBM Plex Serif</option>
+                                    <option value="'Inter', sans-serif">Inter</option>
+                                    <option value="'Lora', Georgia, serif">Lora</option>
+                                    <option value="'Merriweather', Georgia, serif">Merriweather</option>
+                                    <option value="'PT Serif', Georgia, serif">PT Serif</option>
+                                    <option value="'Roboto', sans-serif">Roboto</option>
+                                    <option value="'Lato', sans-serif">Lato</option>
+                                    <option value="'Open Sans', sans-serif">Open Sans</option>
+                                    <option value="'Source Sans 3', sans-serif">Source Sans 3</option>
+                                    <option value="'IBM Plex Mono', monospace">IBM Plex Mono</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid-2">
+                            <div class="field">
+                                <label for="titleSize">Title Size (px)</label>
+                                <input type="number" id="titleSize" min="14" max="32" value="20">
+                            </div>
+                            <div class="field">
+                                <label for="headingSize">Heading Size (px)</label>
+                                <input type="number" id="headingSize" min="11" max="22" value="14">
+                            </div>
+                        </div>
+                        <div class="grid-2">
+                            <div class="field">
+                                <label for="fontSize">Body Size (px)</label>
+                                <input type="number" id="fontSize" min="10" max="18" value="13">
+                            </div>
+                            <div class="field">
+                                <label for="headingStyle">Heading Style</label>
+                                <select id="headingStyle">
+                                    <option value="classic">Classic Underline</option>
+                                    <option value="minimal">Clean Rule</option>
+                                    <option value="accent">Left Bar</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid-2">
+                            <div class="field">
+                                <label for="listStyle">Qual. / Exp. Style</label>
+                                <select id="listStyle">
+                                    <option value="bullet">Bullet List</option>
+                                    <option value="table" selected>Table (with Headers)</option>
+                                </select>
+                            </div>
+                            <div class="field" id="bulletStyleField">
+                                <label for="bulletStyle">Bullet Style</label>
+                                <select id="bulletStyle">
+                                    <option value="disc">Disc (•)</option>
+                                    <option value="circle">Circle (◦)</option>
+                                    <option value="square">Square (▪)</option>
+                                    <option value="dash">Dash (–)</option>
+                                    <option value="arrow">Arrow (›)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="field" id="tableStyleField">
+                            <label for="tableStyle">Table Preset</label>
+                            <select id="tableStyle">
+                                <option value="grid">Classic Grid</option>
+                                <option value="minimal">Minimal Horizontal</option>
+                                <option value="striped" selected>Zebra Striped</option>
+                                <option value="borderless">Clean Compact</option>
+                                <option value="dark-header">Dark Header</option>
+                                <option value="outlined">Framed Outline</option>
+                            </select>
+                        </div>
+                    </div>
                 </div>
-            </div>
-            <ul id="workExperienceList"></ul>
-        </div>
 
-        <div class="form-group">
-            <label for="skills"><i class="fas fa-code"></i> Skills</label>
-            <div class="input-group mb-2">
-                <input type="text" class="form-control" id="skills" placeholder="Skills">
-                <div class="input-group-append">
-                    <button class="btn btn-outline-secondary" type="button" onclick="addSkills()">+</button>
+                <!-- Header & Contact -->
+                <div class="panel">
+                    <div class="panel-header" onclick="togglePanel(this)">
+                        <span class="panel-title">Header &amp; Contact</span>
+                        <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">01</span>
+                    </div>
+                    <div class="panel-body">
+                        <div class="grid-2">
+                            <div class="field">
+                                <label for="heading">Document Heading</label>
+                                <input type="text" id="heading" value="RESUME">
+                            </div>
+                            <div class="field">
+                                <label for="name">Full Name</label>
+                                <input type="text" id="name" placeholder="Ankur Sharma">
+                            </div>
+                        </div>
+                        <div class="grid-2">
+                            <div class="field">
+                                <label for="mobile">Mobile No.</label>
+                                <input type="tel" id="mobile" placeholder="+91 98765 43210">
+                            </div>
+                            <div class="field">
+                                <label for="email">Email</label>
+                                <input type="email" id="email" placeholder="name@example.com">
+                            </div>
+                        </div>
+                        <div class="grid-2">
+                            <div class="field">
+                                <label for="houseNo">House No.</label>
+                                <input type="text" id="houseNo">
+                            </div>
+                            <div class="field">
+                                <label for="landmark">Landmark / Street</label>
+                                <input type="text" id="landmark">
+                            </div>
+                        </div>
+                        <div class="grid-2">
+                            <div class="field">
+                                <label for="area">Area / Locality</label>
+                                <input type="text" id="area">
+                            </div>
+                            <div class="field">
+                                <label for="state">City / State</label>
+                                <input type="text" id="state">
+                            </div>
+                        </div>
+                        <div class="grid-2">
+                            <div class="field">
+                                <label for="pincode">Pincode</label>
+                                <input type="text" id="pincode">
+                            </div>
+                            <div class="field">
+                                <label>Passport Photo</label>
+                                <div class="file-upload-row">
+                                    <label for="passportImage" class="file-upload-btn">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                        <span>Upload Photo</span>
+                                    </label>
+                                    <input type="file" id="passportImage" class="file-upload-input" accept="image/*">
+                                    <button type="button" class="btn btn-sm btn-danger" id="removePassportBtn" style="display:none;">Remove</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </div>
-            <ul id="skillsList"></ul>
-        </div>
 
-        <div class="form-group">
-            <label for="hobbies"><i class="fas fa-heart"></i> Hobbies</label>
-            <div class="input-group mb-2">
-                <input type="text" class="form-control" id="hobbies" placeholder="Hobbies">
-                <div class="input-group-append">
-                    <button class="btn btn-outline-secondary" type="button" onclick="addHobbies()">+</button>
+                <!-- Career Objective -->
+                <div class="panel">
+                    <div class="panel-header" onclick="togglePanel(this)">
+                        <span class="panel-title">Career Objective</span>
+                        <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">02</span>
+                    </div>
+                    <div class="panel-body">
+                        <div class="field">
+                            <textarea id="careerObjective">To make contribution in the organization with best of my ability and also to develop new skills during the interaction to achieve new heights.</textarea>
+                        </div>
+                    </div>
                 </div>
-            </div>
-            <ul id="hobbiesList"></ul>
+
+                <!-- Qualifications & Experience -->
+                <div class="panel">
+                    <div class="panel-header" onclick="togglePanel(this)">
+                        <span class="panel-title">Qualifications &amp; Experience</span>
+                        <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">03</span>
+                    </div>
+                    <div class="panel-body">
+                        <div class="field">
+                            <label>Academic Qualification</label>
+                            <div class="grid-2" style="gap: 6px;">
+                                <input type="text" id="qualExam" placeholder="Exam (e.g. 10th / B.Tech)">
+                                <input type="text" id="qualYear" placeholder="Passing Year (e.g. 2020)">
+                                <input type="text" id="qualBoard" placeholder="Institute / Board">
+                                <input type="text" id="qualPercent" placeholder="Percentage / Div.">
+                            </div>
+                            <button type="button" class="btn btn-sm" style="align-self: flex-start; margin-top: 4px;" onclick="addStructuredItem('qualifications', ['qualExam', 'qualYear', 'qualBoard', 'qualPercent'])">+ Add Qualification</button>
+                            <ul class="item-list" id="qualificationsList"></ul>
+                        </div>
+
+                        <div class="field">
+                            <label>Other Qualification</label>
+                            <div class="grid-2" style="gap: 6px;">
+                                <input type="text" id="otherExam" placeholder="Course / Diploma">
+                                <input type="text" id="otherYear" placeholder="Passing Year">
+                                <input type="text" id="otherBoard" placeholder="Institute / Board">
+                                <input type="text" id="otherPercent" placeholder="Percentage / Grade">
+                            </div>
+                            <button type="button" class="btn btn-sm" style="align-self: flex-start; margin-top: 4px;" onclick="addStructuredItem('otherQualifications', ['otherExam', 'otherYear', 'otherBoard', 'otherPercent'])">+ Add Other Qualification</button>
+                            <ul class="item-list" id="otherQualificationsList"></ul>
+                        </div>
+
+                        <div class="field">
+                            <label>Work Experience</label>
+                            <div class="grid-2" style="gap: 6px;">
+                                <input type="text" id="expRole" placeholder="Role / Designation">
+                                <input type="text" id="expOrg" placeholder="Organization">
+                                <input type="text" id="expDuration" placeholder="Duration (e.g. 2022–2024)">
+                                <input type="text" id="expDetails" placeholder="Details / Key Work">
+                            </div>
+                            <button type="button" class="btn btn-sm" style="align-self: flex-start; margin-top: 4px;" onclick="addStructuredItem('workExperiences', ['expRole', 'expOrg', 'expDuration', 'expDetails'])">+ Add Experience</button>
+                            <ul class="item-list" id="workExperiencesList"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Personal Details & Declaration -->
+                <div class="panel">
+                    <div class="panel-header" onclick="togglePanel(this)">
+                        <span class="panel-title">Personal Details &amp; Declaration</span>
+                        <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">04</span>
+                    </div>
+                    <div class="panel-body">
+                        <div class="grid-2">
+                            <div class="field">
+                                <label for="fatherName">Father's Name</label>
+                                <input type="text" id="fatherName">
+                            </div>
+                            <div class="field">
+                                <label for="motherName">Mother's Name</label>
+                                <input type="text" id="motherName">
+                            </div>
+                        </div>
+                        <div class="grid-2">
+                            <div class="field">
+                                <label for="dob">Date of Birth</label>
+                                <input type="date" id="dob">
+                            </div>
+                            <div class="field">
+                                <label for="gender">Gender</label>
+                                <select id="gender">
+                                    <option value="">Select</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid-2">
+                            <div class="field">
+                                <label for="language">Languages Known</label>
+                                <input type="text" id="language" placeholder="English, Hindi">
+                            </div>
+                            <div class="field">
+                                <label for="nationality">Nationality</label>
+                                <input type="text" id="nationality" value="Indian">
+                            </div>
+                        </div>
+                        <div class="grid-2">
+                            <div class="field">
+                                <label for="maritalStatus">Marital Status</label>
+                                <select id="maritalStatus">
+                                    <option value="">Select</option>
+                                    <option value="Single">Single</option>
+                                    <option value="Married">Married</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="dated">Date / Place</label>
+                                <input type="text" id="dated" placeholder="Date: __/__/____">
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="declaration">Declaration</label>
+                            <textarea id="declaration">I hereby declare that the above information given by me is true to the best of my knowledge.</textarea>
+                        </div>
+                        <div class="field">
+                            <label>Signature Image</label>
+                            <div class="file-upload-row">
+                                <label for="signatureImage" class="file-upload-btn">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                    <span>Upload Signature</span>
+                                </label>
+                                <input type="file" id="signatureImage" class="file-upload-input" accept="image/*">
+                                <button type="button" class="btn btn-sm btn-danger" id="removeSignatureBtn" style="display:none;">Remove</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Skills & Hobbies -->
+                <div class="panel collapsed">
+                    <div class="panel-header" onclick="togglePanel(this)">
+                        <span class="panel-title">Skills &amp; Hobbies</span>
+                        <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">05</span>
+                    </div>
+                    <div class="panel-body">
+                        <div class="field">
+                            <label for="skillsInput">Skills</label>
+                            <div class="list-input-row">
+                                <input type="text" id="skillsInput" placeholder="MS Office, Python, Tally">
+                                <button type="button" class="btn btn-sm" onclick="addListItem('skills', 'skillsInput')">Add</button>
+                            </div>
+                            <ul class="item-list" id="skillsList"></ul>
+                        </div>
+                        <div class="field">
+                            <label for="hobbiesInput">Hobbies</label>
+                            <div class="list-input-row">
+                                <input type="text" id="hobbiesInput" placeholder="Reading, Chess">
+                                <button type="button" class="btn btn-sm" onclick="addListItem('hobbies', 'hobbiesInput')">Add</button>
+                            </div>
+                            <ul class="item-list" id="hobbiesList"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Custom Fields -->
+                <div class="panel collapsed">
+                    <div class="panel-header" onclick="togglePanel(this)">
+                        <span class="panel-title">Custom Sections</span>
+                        <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">+</span>
+                    </div>
+                    <div class="panel-body">
+                        <div id="customSectionsContainer" style="display: flex; flex-direction: column; gap: 10px;"></div>
+                        <button type="button" class="btn btn-sm" onclick="addCustomSection()">+ Add Custom Section</button>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="preview-pane">
+                <article class="paper style-classic" id="resumePaper" contenteditable="false"></article>
+            </main>
         </div>
+    </div>
 
-        <div class="form-group">
-            <label for="careerObjective"><i class="fas fa-bullseye"></i> Career Objective</label>
-            <textarea class="form-control" id="careerObjective">To make contribution in the organization with best of my ability and also to Develop new skills during the interaction to achieve new heights.</textarea>
-        </div>
+    <script>
+        const STORAGE_KEY = 'netankur_resume_v2';
 
-        <div class="form-group">
-            <label for="declaration"><i class="fas fa-signature"></i> Declaration</label>
-            <textarea class="form-control" id="declaration">I hereby declared that the above information given by me is true to best of my Knowledge.</textarea>
-        </div>
+        let state = {
+            headingFont: "'IBM Plex Serif', Georgia, serif",
+            bodyFont: "'IBM Plex Sans', sans-serif",
+            titleSize: 20,
+            headingSize: 14,
+            fontSize: 13,
+            headingStyle: 'classic',
+            listStyle: 'table',
+            bulletStyle: 'disc',
+            tableStyle: 'striped',
+            heading: 'RESUME',
+            name: '',
+            houseNo: '',
+            landmark: '',
+            area: '',
+            state: '',
+            pincode: '',
+            mobile: '',
+            email: '',
+            careerObjective: 'To make contribution in the organization with best of my ability and also to develop new skills during the interaction to achieve new heights.',
+            qualifications: [],
+            otherQualifications: [],
+            workExperiences: [],
+            skills: [],
+            hobbies: [],
+            customSections: [],
+            fatherName: '',
+            motherName: '',
+            dob: '',
+            gender: '',
+            language: '',
+            nationality: 'Indian',
+            maritalStatus: '',
+            dated: '',
+            declaration: 'I hereby declare that the above information given by me is true to the best of my knowledge.',
+            passportImage: '',
+            signatureImage: ''
+        };
 
-        <div class="form-group">
-            <label for="passportImage"><i class="fas fa-passport"></i> Passport Image</label>
-            <input type="file" class="form-control-file" id="passportImage" accept="image/*">
-        </div>
+        const simpleFields = [
+            'headingFont', 'bodyFont', 'titleSize', 'headingSize', 'fontSize', 'headingStyle', 'listStyle', 'bulletStyle', 'tableStyle',
+            'heading', 'name', 'houseNo', 'landmark', 'area', 'state', 'pincode',
+            'mobile', 'email', 'careerObjective', 'fatherName', 'motherName',
+            'dob', 'gender', 'language', 'nationality', 'maritalStatus', 'dated', 'declaration'
+        ];
 
-        <div class="form-group">
-            <label for="signatureImage"><i class="fas fa-signature"></i> Signature Image</label>
-            <input type="file" class="form-control-file" id="signatureImage" accept="image/*">
-        </div>
+        function togglePanel(headerEl) {
+            headerEl.parentElement.classList.toggle('collapsed');
+        }
 
-        <div class="form-group">
-            <label for="gender"><i class="fas fa-venus-mars"></i> Gender</label>
-            <select class="form-control" id="gender">
-                <option value="" selected>Select Gender</option>
-                <option value="male">Male</option>
-                <option value="female">Female</option>
-                <option value="other">Other</option>
-            </select>
-        </div>
-        <div class="form-group">
-            <label for="fatherName"><i class="fas fa-user-friends"></i> Father's Name</label>
-            <input type="text" class="form-control" id="fatherName">
-        </div>
-        <div class="form-group">
-            <label for="motherName"><i class="fas fa-user-friends"></i> Mother's Name</label>
-            <input type="text" class="form-control" id="motherName">
-        </div>
-        <div class="form-group">
-            <label for="email"><i class="fas fa-envelope"></i> Email Id</label>
-            <input type="email" class="form-control" id="email">
-        </div>
-        <div class="form-group">
-            <label for="dob"><i class="fas fa-calendar-alt"></i> Date of Birth</label>
-            <input type="date" class="form-control" id="dob">
-        </div>
-        <div class="form-group">
-            <label for="language"><i class="fas fa-language"></i> Language known</label>
-            <input type="text" class="form-control" id="language">
-        </div>
-        <div class="form-group">
-            <label for="nationality"><i class="fas fa-flag"></i> Nationality</label>
-            <input type="text" class="form-control" id="nationality">
-        </div>
-        <div class="form-group">
-            <label for="maritalStatus"><i class="fas fa-heart"></i> Marital status</label>
-            <select class="form-control" id="maritalStatus">
-                <option value="" selected>Select Marital Status</option>
-                <option value="single">Single</option>
-                <option value="married">Married</option>
-                <option value="divorced">Divorced</option>
-            </select>
-        </div>
-        <div class="form-group">
-            <label for="dated"><i class="far fa-calendar-alt"></i> Date</label>
-            <input type="text" class="form-control" id="dated">
-        </div>
-        <button type="button" class="btn btn-primary btn-block" onclick="saveData()">Submit</button>
-    </form>
-</div>
-
-<script>
-// Define arrays for qualifications, otherQualifications, workExperiences, and skills
-let qualifications = [];
-let otherQualifications = [];
-let workExperiences = [];
-let skills = [];
-let hobbies = [];
-
-// Function to add qualification
-function addQualification() {
-    const qualification = document.getElementById('qualification').value;
-    if (qualification) {
-        qualifications.push(qualification);
-        document.getElementById('qualification').value = '';
-        updateList('qualificationList', qualifications);
-    }
-}
-
-// Function to add other qualification
-function addOtherQualification() {
-    const otherQualification = document.getElementById('otherQualification').value;
-    if (otherQualification) {
-        otherQualifications.push(otherQualification);
-        document.getElementById('otherQualification').value = '';
-        updateList('otherQualificationList', otherQualifications);
-    }
-}
-
-// Function to add work experience
-function addWorkExperience() {
-    const workExperience = document.getElementById('workExperience').value;
-    if (workExperience) {
-        workExperiences.push(workExperience);
-        document.getElementById('workExperience').value = '';
-        updateList('workExperienceList', workExperiences);
-    }
-}
-
-// Function to add skills
-function addSkills() {
-    const skill = document.getElementById('skills').value;
-    if (skill) {
-        skills.push(skill);
-        document.getElementById('skills').value = '';
-        updateList('skillsList', skills);
-    }
-}
-
-// Function to add hobbies
-function addHobbies() {
-    const hobby = document.getElementById('hobbies').value;
-    if (hobby) {
-        hobbies.push(hobby);
-        document.getElementById('hobbies').value = '';
-        updateList('hobbiesList', hobbies);
-    }
-}
-
-// Function to remove qualification
-function removeQualification(index) {
-    qualifications.splice(index, 1);
-    updateList('qualificationList', qualifications);
-}
-
-// Function to remove other qualification
-function removeOtherQualification(index) {
-    otherQualifications.splice(index, 1);
-    updateList('otherQualificationList', otherQualifications);
-}
-
-// Function to remove work experience
-function removeWorkExperience(index) {
-    workExperiences.splice(index, 1);
-    updateList('workExperienceList', workExperiences);
-}
-
-// Function to remove skill
-function removeSkills(index) {
-    skills.splice(index, 1);
-    updateList('skillsList', skills);
-}
-
-// Function to remove hobby
-function removeHobby(index) {
-    hobbies.splice(index, 1);
-    updateList('hobbiesList', hobbies);
-}
-
-// Update the updateList function to handle hobbies
-function updateList(listId, items) {
-    const list = document.getElementById(listId);
-    list.innerHTML = '';
-    items.forEach((item, index) => {
-        const li = document.createElement('li');
-        li.textContent = item;
-
-        // Add remove button
-        const removeButton = document.createElement('button');
-        removeButton.textContent = 'Remove';
-        removeButton.className = 'btn btn-outline-danger btn-sm ml-2';
-        removeButton.onclick = function() {
-            if (listId === 'hobbiesList') {
-                removeHobby(index);
-            } else if (listId === 'qualificationList') {
-                removeQualification(index);
-            } else if (listId === 'otherQualificationList') {
-                removeOtherQualification(index);
-            } else if (listId === 'workExperienceList') {
-                removeWorkExperience(index);
-            } else if (listId === 'skillsList') {
-                removeSkills(index);
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                // Ignore storage quota errors for large images
             }
-        };
-        
-        li.appendChild(removeButton);
-        list.appendChild(li);
-    });
-}
+        }
 
-// Function to save data to local storage
-function saveData() {
-    const userData = {
-        heading: document.getElementById('heading').value,
-        name: document.getElementById('name').value,
-        houseNo: document.getElementById('houseNo').value,
-        landmark: document.getElementById('landmark').value,
-        area: document.getElementById('area').value,
-        state: document.getElementById('state').value,
-        pincode: document.getElementById('pincode').value,
-        mobile: document.getElementById('mobile').value,
-        qualifications: qualifications,
-        otherQualifications: otherQualifications,
-        workExperiences: workExperiences,
-        skills: skills,
-        hobbies: hobbies,
-        careerObjective: document.getElementById('careerObjective').value,
-        declaration: document.getElementById('declaration').value,
-        gender: document.getElementById('gender').value,
-        fatherName: document.getElementById('fatherName').value,
-        motherName: document.getElementById('motherName').value,
-        email: document.getElementById('email').value,
-        dob: document.getElementById('dob').value,
-        language: document.getElementById('language').value,
-        nationality: document.getElementById('nationality').value,
-        dated: document.getElementById('dated').value,
-        maritalStatus: document.getElementById('maritalStatus').value,
-        passportImage: '', // Placeholder for image URL
-        signatureImage: '', // Placeholder for image URL
-    };
+        function loadState() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    state = { ...state, ...JSON.parse(saved) };
+                } catch (e) {}
+            }
+            simpleFields.forEach(id => {
+                const el = document.getElementById(id);
+                if (el && state[id] !== undefined) el.value = state[id];
+            });
+            renderAllLists();
+            renderCustomSectionsEditor();
+            renderResume();
+        }
 
-    // Process and store passport image
-    const passportImageFile = document.getElementById('passportImage').files[0];
-    if (passportImageFile) {
-        const reader = new FileReader();
-        reader.onload = function(event) {
-            userData.passportImage = event.target.result; // Set base64 data as image URL
-            localStorage.setItem('userData', JSON.stringify(userData));
-            window.open('display-resume.html', '_blank');
-        };
-        reader.readAsDataURL(passportImageFile);
-    }
+        function addStructuredItem(key, inputIds) {
+            const vals = inputIds.map(id => document.getElementById(id).value.trim());
+            if (!vals.some(Boolean)) return;
+            state[key].push(vals.join(' | '));
+            inputIds.forEach(id => { document.getElementById(id).value = ''; });
+            saveState();
+            renderList(key);
+            renderResume();
+        }
 
-    // Process and store signature image
-    const signatureImageFile = document.getElementById('signatureImage').files[0];
-    if (signatureImageFile) {
-        const reader = new FileReader();
-        reader.onload = function(event) {
-            userData.signatureImage = event.target.result; // Set base64 data as image URL
-            localStorage.setItem('userData', JSON.stringify(userData));
-            window.open('display.html', '_blank');
-        };
-        reader.readAsDataURL(signatureImageFile);
-    } else {
-        localStorage.setItem('userData', JSON.stringify(userData));
-        window.open('display-resume.html', '_blank');
-    }
-}
+        function addListItem(key, inputId) {
+            const input = document.getElementById(inputId);
+            const val = input.value.trim();
+            if (!val) return;
+            state[key].push(val);
+            input.value = '';
+            saveState();
+            renderList(key);
+            renderResume();
+        }
 
-// Check if there is stored user data
-const storedUserData = localStorage.getItem('userData');
-if (storedUserData) {
-    const userData = JSON.parse(storedUserData);
-    
-    // Populate form fields with stored data
-    document.getElementById('heading').value = userData.heading;
-    document.getElementById('name').value = userData.name;
-    document.getElementById('houseNo').value = userData.houseNo;
-    document.getElementById('landmark').value = userData.landmark;
-    document.getElementById('area').value = userData.area;
-    document.getElementById('state').value = userData.state;
-    document.getElementById('pincode').value = userData.pincode;
-    document.getElementById('mobile').value = userData.mobile;
-    document.getElementById('careerObjective').value = userData.careerObjective;
-    document.getElementById('declaration').value = userData.declaration;
-    document.getElementById('gender').value = userData.gender;
-    document.getElementById('fatherName').value = userData.fatherName;
-    document.getElementById('motherName').value = userData.motherName;
-    document.getElementById('email').value = userData.email;
-    document.getElementById('dob').value = userData.dob;
-    document.getElementById('language').value = userData.language;
-    document.getElementById('nationality').value = userData.nationality;
-    document.getElementById('dated').value = userData.dated;
-    document.getElementById('maritalStatus').value = userData.maritalStatus;
+        function removeListItem(key, index) {
+            state[key].splice(index, 1);
+            saveState();
+            renderList(key);
+            renderResume();
+        }
 
-    // Populate dynamic lists (qualifications, otherQualifications, workExperiences, skills, hobbies)
-    qualifications = userData.qualifications || [];
-    otherQualifications = userData.otherQualifications || [];
-    workExperiences = userData.workExperiences || [];
-    skills = userData.skills || [];
-    hobbies = userData.hobbies || [];
-    updateList('qualificationList', qualifications);
-    updateList('otherQualificationList', otherQualifications);
-    updateList('workExperienceList', workExperiences);
-    updateList('skillsList', skills);
-    updateList('hobbiesList', hobbies);
-}
+        function renderList(key) {
+            const ul = document.getElementById(key + 'List');
+            if (!ul) return;
+            ul.innerHTML = '';
+            state[key].forEach((item, idx) => {
+                const li = document.createElement('li');
+                li.className = 'item-chip';
+                li.innerHTML = `<span>${escapeHtml(item)}</span><button type="button" class="item-remove" aria-label="Remove">&times;</button>`;
+                li.querySelector('.item-remove').addEventListener('click', () => removeListItem(key, idx));
+                ul.appendChild(li);
+            });
+        }
 
-</script>
+        function renderAllLists() {
+            ['qualifications', 'otherQualifications', 'workExperiences', 'skills', 'hobbies'].forEach(renderList);
+        }
 
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.3/dist/umd/popper.min.js"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+        function addCustomSection() {
+            state.customSections.push({ title: 'Projects / Achievements', content: '' });
+            saveState();
+            renderCustomSectionsEditor();
+            renderResume();
+        }
+
+        function removeCustomSection(idx) {
+            state.customSections.splice(idx, 1);
+            saveState();
+            renderCustomSectionsEditor();
+            renderResume();
+        }
+
+        function renderCustomSectionsEditor() {
+            const container = document.getElementById('customSectionsContainer');
+            container.innerHTML = '';
+            state.customSections.forEach((sec, idx) => {
+                const div = document.createElement('div');
+                div.className = 'custom-block';
+                div.innerHTML = `
+                    <div class="custom-block-head">
+                        <input type="text" value="${escapeHtml(sec.title)}" placeholder="Section Title" class="custom-title-input">
+                        <button type="button" class="btn btn-sm btn-danger custom-del-btn">&times;</button>
+                    </div>
+                    <textarea placeholder="Content (one item per line)" class="custom-content-input">${escapeHtml(sec.content)}</textarea>
+                `;
+                div.querySelector('.custom-title-input').addEventListener('input', (e) => {
+                    state.customSections[idx].title = e.target.value;
+                    saveState();
+                    renderResume();
+                });
+                div.querySelector('.custom-content-input').addEventListener('input', (e) => {
+                    state.customSections[idx].content = e.target.value;
+                    saveState();
+                    renderResume();
+                });
+                div.querySelector('.custom-del-btn').addEventListener('click', () => removeCustomSection(idx));
+                container.appendChild(div);
+            });
+        }
+
+        function formatBulletSentence(item, type) {
+            if (!item.includes('|')) return item;
+            const [a, b, c, d] = item.split('|').map(p => p.trim());
+            if (type === 'experience') {
+                let s = a ? `Worked as ${a}` : 'Worked';
+                if (b) s += ` at ${b}`;
+                if (c) s += ` (${c})`;
+                if (d) s += ` — ${d}`;
+                return s;
+            }
+            let s = a || 'Qualification';
+            if (c) s += ` passed from ${c}`;
+            if (b) s += ` in ${b}`;
+            if (d) s += ` with ${d}`;
+            return s;
+        }
+
+        function renderSectionItems(items, type) {
+            if (state.listStyle === 'table') {
+                const headers = type === 'experience'
+                    ? ['Role', 'Organization', 'Duration', 'Details']
+                    : ['Exam', 'Passing Year', 'Institute / Board', 'Percentage / Div.'];
+                const ths = headers.map(h => `<th>${h}</th>`).join('');
+                const rows = items.map(item => {
+                    const parts = item.split('|').map(p => p.trim());
+                    const cells = [0, 1, 2, 3].map(i => `<td>${escapeHtml(parts[i] || (i === 0 ? item : '—'))}</td>`).join('');
+                    return `<tr>${cells}</tr>`;
+                }).join('');
+                return `<table class="paper-data-table"><thead><tr>${ths}</tr></thead><tbody>${rows}</tbody></table>`;
+            }
+            let lis = items.map(item => `<li>${escapeHtml(formatBulletSentence(item, type))}</li>`).join('');
+            return `<ul>${lis}</ul>`;
+        }
+
+        function renderResume() {
+            const paper = document.getElementById('resumePaper');
+            paper.style.setProperty('--paper-heading-font', state.headingFont);
+            paper.style.setProperty('--paper-body-font', state.bodyFont);
+            paper.style.setProperty('--paper-title-size', `${state.titleSize}px`);
+            paper.style.setProperty('--paper-heading-size', `${state.headingSize}px`);
+            paper.style.setProperty('--paper-size', `${state.fontSize}px`);
+            paper.className = `paper style-${state.headingStyle} bullet-${state.bulletStyle} table-${state.tableStyle}`;
+
+            document.getElementById('bulletStyleField').style.display = state.listStyle === 'bullet' ? 'flex' : 'none';
+            document.getElementById('tableStyleField').style.display = state.listStyle === 'table' ? 'flex' : 'none';
+
+            document.getElementById('removePassportBtn').style.display = state.passportImage ? 'inline-flex' : 'none';
+            document.getElementById('removeSignatureBtn').style.display = state.signatureImage ? 'inline-flex' : 'none';
+
+            let html = '';
+            if (state.heading) {
+                html += `<h1>${escapeHtml(state.heading)}</h1>`;
+            }
+
+            // Header Block
+            html += `<table class="paper-header-table"><tr><td>`;
+            if (state.name) html += `<h3>${escapeHtml(state.name)}</h3>`;
+            const addr1 = [state.houseNo, state.landmark].filter(Boolean).map(escapeHtml).join(', ');
+            if (addr1) html += `${addr1}<br>`;
+            if (state.area) html += `${escapeHtml(state.area)}<br>`;
+            const addr2 = [state.state, state.pincode].filter(Boolean).map(escapeHtml).join(' - ');
+            if (addr2) html += `${addr2}<br>`;
+            if (state.mobile) html += `Mobile No. - ${escapeHtml(state.mobile)}<br>`;
+            if (state.email) html += `Email Id - ${escapeHtml(state.email)}`;
+            html += `</td>`;
+            if (state.passportImage) {
+                html += `<td style="width: 110px;"><img src="${state.passportImage}" class="paper-photo" alt="Photo"></td>`;
+            }
+            html += `</tr></table>`;
+
+            if (state.careerObjective) {
+                html += `<div class="paper-section"><h2>Career Objective</h2><p>${escapeHtml(state.careerObjective)}</p></div>`;
+            }
+
+            if (state.qualifications.length > 0) {
+                html += `<div class="paper-section"><h2>Academic Qualifications</h2>${renderSectionItems(state.qualifications, 'qualification')}</div>`;
+            }
+
+            if (state.otherQualifications.length > 0) {
+                html += `<div class="paper-section"><h2>Other Qualifications</h2>${renderSectionItems(state.otherQualifications, 'qualification')}</div>`;
+            }
+
+            if (state.workExperiences.length > 0) {
+                html += `<div class="paper-section"><h2>Work Experience</h2>${renderSectionItems(state.workExperiences, 'experience')}</div>`;
+            }
+
+            // Personal Details
+            const formattedDob = state.dob && state.dob.includes('-')
+                ? state.dob.split('-').reverse().join('/')
+                : state.dob;
+            const personalRows = [
+                ['Father\'s Name', state.fatherName],
+                ['Mother\'s Name', state.motherName],
+                ['Date of Birth', formattedDob],
+                ['Gender', state.gender],
+                ['Languages Known', state.language],
+                ['Nationality', state.nationality],
+                ['Marital Status', state.maritalStatus]
+            ].filter(([, v]) => v);
+
+            if (personalRows.length > 0) {
+                html += `<div class="paper-section"><h2>Personal Details</h2><table class="paper-personal-table">`;
+                personalRows.forEach(([k, v]) => {
+                    html += `<tr><td>${k}</td><td>: ${escapeHtml(v)}</td></tr>`;
+                });
+                html += `</table></div>`;
+            }
+
+            if (state.skills.length > 0) {
+                html += `<div class="paper-section"><h2>Skills</h2><ul>${state.skills.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ul></div>`;
+            }
+
+            if (state.hobbies.length > 0) {
+                html += `<div class="paper-section"><h2>Hobbies</h2><ul>${state.hobbies.map(h => `<li>${escapeHtml(h)}</li>`).join('')}</ul></div>`;
+            }
+
+            state.customSections.forEach(sec => {
+                if (sec.title || sec.content) {
+                    const lines = sec.content.split('\n').map(l => l.trim()).filter(Boolean);
+                    const body = lines.length > 1
+                        ? `<ul>${lines.map(l => `<li>${escapeHtml(l)}</li>`).join('')}</ul>`
+                        : `<p>${escapeHtml(sec.content)}</p>`;
+                    html += `<div class="paper-section"><h2>${escapeHtml(sec.title)}</h2>${body}</div>`;
+                }
+            });
+
+            if (state.declaration) {
+                html += `<div class="paper-section"><h2>Declaration</h2><p>${escapeHtml(state.declaration)}</p></div>`;
+            }
+
+            if (state.dated || state.signatureImage) {
+                html += `<div class="paper-footer">`;
+                html += `<div>${state.dated ? escapeHtml(state.dated) : ''}</div>`;
+                html += `<div>${state.signatureImage ? `<img src="${state.signatureImage}" class="paper-signature" alt="Signature">` : ''}</div>`;
+                html += `</div>`;
+            }
+
+            paper.innerHTML = html;
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // Bind simple inputs
+        simpleFields.forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const evt = el.tagName === 'SELECT' ? 'change' : 'input';
+            el.addEventListener(evt, (e) => {
+                state[id] = e.target.value;
+                saveState();
+                renderResume();
+            });
+        });
+
+        // Enter key on list inputs
+        [
+            ['qualificationInput', 'qualifications'],
+            ['otherQualificationInput', 'otherQualifications'],
+            ['workExperienceInput', 'workExperiences'],
+            ['skillsInput', 'skills'],
+            ['hobbiesInput', 'hobbies']
+        ].forEach(([inputId, key]) => {
+            const el = document.getElementById(inputId);
+            if (el) {
+                el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addListItem(key, inputId);
+                    }
+                });
+            }
+        });
+
+        // Image uploads
+        function bindImageUpload(inputId, stateKey) {
+            document.getElementById(inputId).addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    state[stateKey] = ev.target.result;
+                    saveState();
+                    renderResume();
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+        bindImageUpload('passportImage', 'passportImage');
+        bindImageUpload('signatureImage', 'signatureImage');
+
+        document.getElementById('removePassportBtn').addEventListener('click', () => {
+            state.passportImage = '';
+            document.getElementById('passportImage').value = '';
+            saveState();
+            renderResume();
+        });
+
+        document.getElementById('removeSignatureBtn').addEventListener('click', () => {
+            state.signatureImage = '';
+            document.getElementById('signatureImage').value = '';
+            saveState();
+            renderResume();
+        });
+
+        // Fit A4 paper to preview pane width
+        function fitPaper() {
+            const pane = document.querySelector('.preview-pane');
+            const paper = document.getElementById('resumePaper');
+            if (!pane || !paper || pane.offsetParent === null) return;
+            const availWidth = pane.clientWidth - 24;
+            if (availWidth < 794) {
+                const scale = availWidth / 794;
+                paper.style.transform = `scale(${scale})`;
+                paper.style.marginBottom = `-${paper.offsetHeight * (1 - scale)}px`;
+            } else {
+                paper.style.transform = 'none';
+                paper.style.marginBottom = '0';
+            }
+        }
+
+        window.addEventListener('resize', fitPaper);
+
+        // Mobile Preview Toggle
+        const mobilePreviewBtn = document.getElementById('mobilePreviewBtn');
+        const appEl = document.querySelector('.app');
+        mobilePreviewBtn.addEventListener('click', () => {
+            const isPreview = appEl.classList.toggle('mobile-preview');
+            mobilePreviewBtn.textContent = isPreview ? 'Edit' : 'Preview';
+            if (isPreview) requestAnimationFrame(fitPaper);
+        });
+
+        // Topbar Actions
+        document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+        const toggleEditBtn = document.getElementById('toggleEditBtn');
+        toggleEditBtn.addEventListener('click', () => {
+            const paper = document.getElementById('resumePaper');
+            const isEditable = paper.contentEditable === 'true';
+            paper.contentEditable = isEditable ? 'false' : 'true';
+            toggleEditBtn.textContent = isEditable ? 'Edit Preview' : 'Done Editing';
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            if (confirm('Clear all saved resume data?')) {
+                localStorage.removeItem(STORAGE_KEY);
+                location.reload();
+            }
+        });
+
+        loadState();
+        fitPaper();
+    </script>
 </body>
 </html>
