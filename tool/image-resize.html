@@ -3,138 +3,160 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Photo Resizer</title>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <title>Image Resizer — NetAnkur</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
-        * {
+        *, *::before, *::after {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
 
-        body {
-            font-family: 'Roboto', sans-serif;
-            background: #f5f5f5;
+        :root {
+            --bg: #141415;
+            --surface: #19191b;
+            --surface-raised: #232325;
+            --text: #ededed;
+            --text-dim: #a1a1a6;
+            --text-muted: #85858b;
+            --line: rgba(237, 237, 237, 0.14);
+            --line-light: rgba(237, 237, 237, 0.08);
+            --accent: #f59e0b;
+            --accent-ink: #141415;
+            --positive: #4cc38a;
+            --danger: #e5484d;
+            --font-ui: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+            --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        html, body {
+            font-family: var(--font-ui);
+            font-size: 14px;
+            background: var(--bg);
+            color: var(--text);
             min-height: 100vh;
-            padding: 5px;
-            color: #212121;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
         }
 
-        .container {
-            max-width: 900px;
+        @keyframes panelIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .workbench {
+            max-width: 1040px;
             margin: 0 auto;
-            display: grid;
-            gap: 24px;
-            grid-template-columns: 1fr;
+            padding: 24px 16px 48px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            animation: panelIn 0.35s var(--ease-out) both;
         }
 
-        .material-card {
-            background: #ffffff;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1), 0 8px 16px rgba(0, 0, 0, 0.1);
-            overflow: hidden;
-            transition: box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .material-card:hover {
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12), 0 16px 24px rgba(0, 0, 0, 0.14);
-        }
-
-        .card-header {
-            background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
-            color: white;
-            padding: 24px;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .card-header::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
-            animation: shimmer 3s infinite;
-        }
-
-        @keyframes shimmer {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        .card-title {
-            font-size: 28px;
-            font-weight: 500;
-            margin: 0;
+        .topbar {
             display: flex;
             align-items: center;
-            gap: 12px;
+            justify-content: space-between;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--line-light);
         }
 
-        .card-subtitle {
-            font-size: 16px;
-            opacity: 0.9;
-            margin-top: 8px;
-            font-weight: 300;
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.95rem;
+            font-weight: 500;
         }
 
-        .card-content {
-            padding: 24px;
+        .brand-mark {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .topbar-meta {
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .grid-main {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 860px) {
+            .grid-main {
+                grid-template-columns: 400px 1fr;
+                align-items: start;
+            }
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--line-light);
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
         }
 
         .upload-zone {
-            border: 2px dashed #BDBDBD;
+            border: 1.5px dashed var(--line);
             border-radius: 8px;
-            padding: 48px 24px;
+            padding: 32px 16px;
             text-align: center;
             cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            background: #FAFAFA;
+            background: var(--bg);
+            transition: border-color 0.16s var(--ease-out), background-color 0.16s var(--ease-out);
             position: relative;
-            overflow: hidden;
         }
 
         .upload-zone:hover {
-            border-color: #2196F3;
-            background: #E3F2FD;
-            transform: translateY(-2px);
+            border-color: var(--accent);
+            background: var(--surface-raised);
         }
 
         .upload-zone.dragover {
-            border-color: #1976D2;
-            background: #BBDEFB;
-            transform: scale(1.02);
+            border-color: var(--accent);
+            background: var(--surface-raised);
         }
 
         .upload-zone.has-file {
-            border-color: #4CAF50;
-            background: #E8F5E8;
+            border-color: var(--positive);
+            border-style: solid;
         }
 
         .upload-icon {
-            font-size: 48px;
-            color: #757575;
-            margin-bottom: 16px;
-            transition: color 0.3s ease;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            display: inline-flex;
+            transition: color 0.16s var(--ease-out), transform 0.2s var(--ease-out);
         }
 
         .upload-zone:hover .upload-icon {
-            color: #2196F3;
+            color: var(--accent);
+            transform: translateY(-2px);
         }
 
         .upload-text {
-            font-size: 18px;
+            font-size: 0.9rem;
             font-weight: 500;
-            margin-bottom: 8px;
-            color: #424242;
+            color: var(--text);
+            margin-bottom: 4px;
         }
 
         .upload-subtext {
-            font-size: 14px;
-            color: #757575;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
         }
 
         #fileInput {
@@ -143,257 +165,222 @@
 
         .controls-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 24px;
-            margin-top: 24px;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
         }
 
-        .control-group {
+        .field {
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 6px;
         }
 
-        .control-group.full-width {
+        .field.full {
             grid-column: 1 / -1;
         }
 
-        .material-label {
-            font-size: 14px;
-            font-weight: 500;
-            color: #1976D2;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+        .field label {
+            font-size: 0.8rem;
+            color: var(--text-dim);
         }
 
         .material-input {
-            padding: 16px;
-            border: 2px solid #E0E0E0;
-            border-radius: 4px;
-            font-size: 16px;
-            font-family: 'Roboto', sans-serif;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            background: white;
+            width: 100%;
+            height: 36px;
+            padding: 0 10px;
+            background: var(--bg);
+            border: 1px solid var(--line-light);
+            border-radius: 6px;
+            color: var(--text);
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            outline: none;
+            transition: border-color 0.15s var(--ease-out), background-color 0.15s var(--ease-out);
         }
 
         .material-input:focus {
-            outline: none;
-            border-color: #2196F3;
-            box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.2);
+            border-color: var(--accent);
+            background: var(--surface-raised);
         }
 
-        .material-slider {
-            -webkit-appearance: none;
-            appearance: none;
-            height: 4px;
-            background: #E0E0E0;
-            border-radius: 2px;
-            outline: none;
-            padding: 0;
-            margin: 16px 0;
-            cursor: pointer;
-        }
-
-        .material-slider::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 20px;
-            height: 20px;
-            background: #2196F3;
-            border-radius: 50%;
-            cursor: pointer;
-            box-shadow: 0 2px 6px rgba(33, 150, 243, 0.4);
-            transition: transform 0.2s ease;
-        }
-
-        .material-slider::-webkit-slider-thumb:hover {
-            transform: scale(1.2);
-        }
-
-        .quality-display {
-            text-align: center;
-            font-weight: 500;
-            color: #2196F3;
-            font-size: 14px;
-        }
-
-        .checkbox-container {
+        .quality-row {
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 16px;
-            border-radius: 4px;
-            cursor: pointer;
-            transition: background-color 0.3s ease;
         }
 
-        .checkbox-container:hover {
-            background: #F5F5F5;
+        .material-slider {
+            flex: 1;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .quality-display {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-size: 0.82rem;
+            color: var(--text);
+            min-width: 38px;
+            text-align: right;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            user-select: none;
         }
 
         .material-checkbox {
-            width: 18px;
-            height: 18px;
-            accent-color: #2196F3;
+            accent-color: var(--accent);
+            width: 15px;
+            height: 15px;
+            cursor: pointer;
         }
 
         .actions {
             display: flex;
-            gap: 16px;
-            justify-content: center;
             flex-wrap: wrap;
-            margin-top: 32px;
+            gap: 8px;
+            padding-top: 4px;
         }
 
         .material-button {
-            padding: 12px 24px;
-            border: none;
-            border-radius: 4px;
-            font-size: 14px;
-            font-weight: 500;
-            font-family: 'Roboto', sans-serif;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative;
-            overflow: hidden;
-            min-width: 120px;
-            display: flex;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
+            gap: 6px;
+            height: 36px;
+            padding: 0 14px;
+            border-radius: 6px;
+            border: 1px solid var(--line-light);
+            background: var(--surface-raised);
+            color: var(--text);
+            font-family: var(--font-ui);
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.15s var(--ease-out), border-color 0.15s var(--ease-out), color 0.15s var(--ease-out), transform 0.1s var(--ease-out);
         }
 
-        .material-button::before {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 0;
-            height: 0;
-            background: rgba(255, 255, 255, 0.3);
-            border-radius: 50%;
-            transform: translate(-50%, -50%);
-            transition: width 0.3s ease, height 0.3s ease;
-        }
-
-        .material-button:active::before {
-            width: 300px;
-            height: 300px;
+        .material-button:active {
+            transform: scale(0.98);
         }
 
         .btn-primary {
-            background: #2196F3;
-            color: white;
-            box-shadow: 0 2px 4px rgba(33, 150, 243, 0.3);
+            background: var(--text);
+            color: var(--bg);
+            border-color: transparent;
+            flex: 1;
         }
 
         .btn-primary:hover {
-            background: #1976D2;
-            box-shadow: 0 4px 8px rgba(33, 150, 243, 0.4);
-            transform: translateY(-2px);
-        }
-
-        .btn-secondary {
-            background: #757575;
-            color: white;
-            box-shadow: 0 2px 4px rgba(117, 117, 117, 0.3);
+            background: var(--accent);
+            color: var(--accent-ink);
         }
 
         .btn-secondary:hover {
-            background: #616161;
-            box-shadow: 0 4px 8px rgba(117, 117, 117, 0.4);
-            transform: translateY(-2px);
+            background: #2c2c30;
+            border-color: var(--line);
         }
 
         .btn-success {
-            background: #4CAF50;
-            color: white;
-            box-shadow: 0 2px 4px rgba(76, 175, 80, 0.3);
+            background: var(--positive);
+            color: var(--bg);
+            border-color: transparent;
+            width: 100%;
         }
 
         .btn-success:hover {
-            background: #43A047;
-            box-shadow: 0 4px 8px rgba(76, 175, 80, 0.4);
-            transform: translateY(-2px);
+            filter: brightness(1.06);
         }
 
+        /* Preview Card */
         .preview-card {
-            display: none;
-            animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0.45;
+            transition: opacity 0.25s var(--ease-out), transform 0.25s var(--ease-out);
         }
 
         .preview-card.show {
-            display: block;
+            opacity: 1;
         }
 
-        @keyframes slideUp {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .preview-container {
-            text-align: center;
-            padding: 24px;
+        .preview-stage {
+            background: var(--bg);
+            border: 1px solid var(--line-light);
+            border-radius: 8px;
+            min-height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            overflow: hidden;
         }
 
         .preview-image {
             max-width: 100%;
-            max-height: 400px;
-            border-radius: 8px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
-            transition: transform 0.3s ease;
+            max-height: 420px;
+            border-radius: 4px;
+            display: block;
+            transition: opacity 0.2s var(--ease-out);
         }
 
-        .preview-image:hover {
-            transform: scale(1.02);
+        .preview-card:not(.show) .preview-image {
+            display: none;
         }
 
-        .image-info {
-            background: #F5F5F5;
-            border-radius: 8px;
-            padding: 16px;
-            margin-top: 16px;
+        .preview-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+        }
+
+        .preview-card.show .preview-placeholder {
+            display: none;
+        }
+
+        .info-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-            gap: 16px;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
         }
 
-        .info-item {
-            text-align: center;
+        .info-box {
+            background: var(--bg);
+            border: 1px solid var(--line-light);
+            border-radius: 6px;
+            padding: 10px 12px;
         }
 
         .info-label {
-            font-size: 12px;
-            color: #757575;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 4px;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-bottom: 2px;
         }
 
         .info-value {
-            font-size: 16px;
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-size: 0.85rem;
+            color: var(--text);
             font-weight: 500;
-            color: #212121;
         }
 
+        /* Loading & Snackbar */
         .loading-overlay {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.5);
+            inset: 0;
+            background: rgba(20, 20, 21, 0.8);
             display: none;
-            justify-content: center;
             align-items: center;
+            justify-content: center;
             z-index: 1000;
         }
 
@@ -401,223 +388,138 @@
             display: flex;
         }
 
-        .loading-card {
-            background: white;
-            border-radius: 8px;
-            padding: 32px;
-            text-align: center;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        .spinner {
+            width: 28px;
+            height: 28px;
+            border: 2px solid var(--line);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
         }
 
-        .material-spinner {
-            width: 48px;
-            height: 48px;
-            border: 4px solid #E0E0E0;
-            border-top: 4px solid #2196F3;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 16px;
+        @keyframes spin {
+            to { transform: rotate(360deg); }
         }
 
         .error-snackbar {
             position: fixed;
-            bottom: 24px;
-            left: 24px;
-            right: 24px;
-            background: #F44336;
-            color: white;
-            padding: 16px 24px;
-            border-radius: 4px;
-            box-shadow: 0 4px 8px rgba(244, 67, 54, 0.3);
-            transform: translateY(100px);
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(12px);
+            background: var(--danger);
+            color: #ffffff;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-size: 0.85rem;
             opacity: 0;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            z-index: 1001;
-            max-width: 400px;
-            margin: 0 auto;
+            pointer-events: none;
+            transition: opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+            z-index: 1100;
         }
 
         .error-snackbar.show {
-            transform: translateY(0);
             opacity: 1;
+            transform: translateX(-50%) translateY(0);
         }
 
         .fab {
-            position: fixed;
-            bottom: 24px;
-            right: 24px;
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
-            background: #FF5722;
-            color: white;
-            border: none;
-            font-size: 24px;
-            cursor: pointer;
-            box-shadow: 0 4px 8px rgba(255, 87, 34, 0.3);
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             display: none;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .fab.show {
-            display: flex;
-        }
-
-        .fab:hover {
-            background: #F4511E;
-            transform: scale(1.1);
-            box-shadow: 0 6px 12px rgba(255, 87, 34, 0.4);
-        }
-
-        @media (max-width: 768px) {
-            .container {
-                padding: 16px;
-                margin: 0;
-            }
-
-            .card-content {
-                padding: 16px;
-            }
-
-            .controls-grid {
-                grid-template-columns: 1fr;
-                gap: 16px;
-            }
-
-            .actions {
-                flex-direction: column;
-                align-items: center;
-            }
-
-            .material-button {
-                width: 100%;
-                max-width: 300px;
-            }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <!-- Header Card -->
-        <div class="material-card">
-            <div class="card-header">
-                <h1 class="card-title">
-                    <i class="material-icons">photo_size_select_large</i>
-                    Photo Resizer
-                </h1>
-                <p class="card-subtitle">Resize and compress images with Material Design</p>
+    <div class="workbench">
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-mark">&gt;</span>
+                <span>image.resizer</span>
             </div>
-        </div>
+            <div class="topbar-meta">by NetAnkur</div>
+        </header>
 
-        <!-- Upload Card -->
-        <div class="material-card">
-            <div class="card-content">
+        <div class="grid-main">
+            <section class="panel">
                 <div class="upload-zone" id="uploadZone">
                     <div class="upload-icon">
-                        <i class="material-icons" style="font-size: 48px;">cloud_upload</i>
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                     </div>
-                    <div class="upload-text">Drop your image here or click to upload</div>
-                    <div class="upload-subtext">Supports JPG, PNG, WebP, GIF (max 10MB)</div>
+                    <div class="upload-text">Drop image or click to browse</div>
+                    <div class="upload-subtext">PNG, JPG, WEBP</div>
                     <input type="file" id="fileInput" accept="image/*">
                 </div>
-            </div>
-        </div>
 
-        <!-- Controls Card -->
-        <div class="material-card">
-            <div class="card-content">
                 <div class="controls-grid">
-                    <div class="control-group">
-                        <label class="material-label">Width (px)</label>
+                    <div class="field">
+                        <label for="width">Width (px)</label>
                         <input type="number" class="material-input" id="width" min="1" placeholder="Auto">
                     </div>
-                    
-                    <div class="control-group">
-                        <label class="material-label">Height (px)</label>
+                    <div class="field">
+                        <label for="height">Height (px)</label>
                         <input type="number" class="material-input" id="height" min="1" placeholder="Auto">
                     </div>
-                    
-                    <div class="control-group">
-                        <label class="material-label">Quality</label>
-                        <input type="range" class="material-slider" id="quality" min="10" max="100" value="90">
-                        <div class="quality-display" id="qualityValue">90%</div>
+                    <div class="field full">
+                        <label for="quality">Quality</label>
+                        <div class="quality-row">
+                            <input type="range" class="material-slider" id="quality" min="10" max="100" value="90">
+                            <div class="quality-display" id="qualityValue">90%</div>
+                        </div>
                     </div>
-                    
-                    <div class="control-group">
-                        <label class="material-label">Output Format</label>
+                    <div class="field full">
+                        <label for="format">Output Format</label>
                         <select class="material-input" id="format">
-                            <option value="png">PNG</option>
-                            <option value="jpeg">JPEG</option>
-                            <option value="webp">WebP</option>
+                            <option value="image/jpeg">JPEG</option>
+                            <option value="image/png">PNG</option>
+                            <option value="image/webp">WebP</option>
                         </select>
                     </div>
-                    
-                    <div class="control-group full-width">
-                        <div class="checkbox-container">
+                    <div class="field full">
+                        <label class="checkbox-row">
                             <input type="checkbox" class="material-checkbox" id="maintainAspect" checked>
-                            <label for="maintainAspect">Maintain aspect ratio</label>
-                        </div>
+                            <span>Maintain aspect ratio</span>
+                        </label>
                     </div>
                 </div>
 
                 <div class="actions">
-                    <button class="material-button btn-primary" id="resizeBtn">
-                        <i class="material-icons">transform</i>
-                        Resize Image
-                    </button>
-                    <button class="material-button btn-secondary" id="resetBtn">
-                        <i class="material-icons">refresh</i>
-                        Reset
-                    </button>
-                    <button class="material-button btn-success" id="downloadBtn" style="display: none;">
-                        <i class="material-icons">download</i>
-                        Download
-                    </button>
+                    <button class="material-button btn-primary" id="resizeBtn">Resize Image</button>
+                    <button class="material-button btn-secondary" id="resetBtn">Reset</button>
                 </div>
-            </div>
-        </div>
+                <button class="material-button btn-success" id="downloadBtn" style="display: none;">Download Resized Image</button>
+            </section>
 
-        <!-- Preview Card -->
-        <div class="material-card preview-card" id="previewCard">
-            <div class="card-content">
-                <div class="preview-container">
+            <section class="panel preview-card" id="previewCard">
+                <div class="preview-stage">
+                    <div class="preview-placeholder" aria-hidden="true">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
+                        <span>No image selected</span>
+                    </div>
                     <img id="previewImage" class="preview-image" alt="Preview">
-                    <div class="image-info">
-                        <div class="info-item">
-                            <div class="info-label">Dimensions</div>
-                            <div class="info-value" id="dimensionsInfo">-</div>
-                        </div>
-                        <div class="info-item">
-                            <div class="info-label">File Size</div>
-                            <div class="info-value" id="sizeInfo">-</div>
-                        </div>
-                        <div class="info-item">
-                            <div class="info-label">Format</div>
-                            <div class="info-value" id="formatInfo">-</div>
-                        </div>
+                </div>
+                <div class="info-grid">
+                    <div class="info-box">
+                        <div class="info-label">Dimensions</div>
+                        <div class="info-value" id="dimensionsInfo">-</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-label">File Size</div>
+                        <div class="info-value" id="sizeInfo">-</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-label">Format</div>
+                        <div class="info-value" id="formatInfo">-</div>
                     </div>
                 </div>
-            </div>
+            </section>
         </div>
     </div>
 
-    <!-- Loading Overlay -->
-    <div class="loading-overlay" id="loadingOverlay">
-        <div class="loading-card">
-            <div class="material-spinner"></div>
-            <div>Processing your image...</div>
-        </div>
-    </div>
-
-    <!-- Error Snackbar -->
+    <div class="loading-overlay" id="loadingOverlay"><div class="spinner"></div></div>
     <div class="error-snackbar" id="errorSnackbar"></div>
-
-    <!-- Floating Action Button -->
-    <button class="fab" id="fab">
-        <i class="material-icons">file_download</i>
-    </button>
+    <button class="fab" id="fab" aria-hidden="true"></button>
 
     <script>
         class MaterialPhotoResizer {
@@ -794,23 +696,31 @@
                     canvas.width = newWidth;
                     canvas.height = newHeight;
 
+                    if (format === 'image/jpeg') {
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, newWidth, newHeight);
+                    }
+
                     ctx.imageSmoothingEnabled = true;
                     ctx.imageSmoothingQuality = 'high';
 
                     ctx.drawImage(this.originalImage, 0, 0, newWidth, newHeight);
 
-                    const mimeType = format === 'jpeg' ? 'image/jpeg' : 
-                                   format === 'webp' ? 'image/webp' : 'image/png';
-                    
-                    this.resizedDataUrl = canvas.toDataURL(mimeType, quality);
+                    const mimeType = format.startsWith('image/') ? format : `image/${format}`;
+                    const extMap = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+                    this.outputExt = extMap[mimeType] || 'png';
 
-                    this.previewImage.src = this.resizedDataUrl;
+                    const blob = await new Promise(resolve => canvas.toBlob(resolve, mimeType, quality));
+                    if (!blob) throw new Error('Compression failed');
+
+                    if (this.resizedObjectUrl) URL.revokeObjectURL(this.resizedObjectUrl);
+                    this.resizedObjectUrl = URL.createObjectURL(blob);
+                    this.resizedDataUrl = this.resizedObjectUrl;
+
+                    this.previewImage.src = this.resizedObjectUrl;
                     this.dimensionsInfo.textContent = `${newWidth} × ${newHeight}`;
-                    this.formatInfo.textContent = format.toUpperCase();
-
-                    const base64Length = this.resizedDataUrl.length - (this.resizedDataUrl.indexOf(',') + 1);
-                    const sizeInBytes = (base64Length * 3) / 4;
-                    this.sizeInfo.textContent = this.formatFileSize(sizeInBytes);
+                    this.formatInfo.textContent = this.outputExt.toUpperCase();
+                    this.sizeInfo.textContent = this.formatFileSize(blob.size);
 
                     this.downloadBtn.style.display = 'inline-flex';
                     this.fab.classList.add('show');
@@ -829,7 +739,7 @@
                 }
 
                 const link = document.createElement('a');
-                link.download = `resized-image.${this.formatSelect.value}`;
+                link.download = `resized-image.${this.outputExt || 'jpg'}`;
                 link.href = this.resizedDataUrl;
                 link.click();
             }
