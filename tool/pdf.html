@@ -1,216 +1,491 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Create professional PDF documents effortlessly with our PDF Generator tool. Customize fonts, styles to suit your needs." />
-    <meta name="author" content="Netankur" />
-    <meta name="keywords" content="Pdf Generator">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Privacy-first Text to PDF generator. Customize typography, page size, margins, and export multi-page PDFs locally in your browser." />
+    <meta name="author" content="NetAnkur" />
+    <meta name="keywords" content="pdf generator, text to pdf, create pdf online, NetAnkur">
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://netankur.github.io/tool/pdf.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://netankur.github.io/tool/pdf.html" />
+    <meta property="og:title" content="Text to PDF — NetAnkur" />
+    <meta property="og:description" content="Privacy-first Text to PDF generator. Customize typography, page size, margins, and export multi-page PDFs locally in your browser." />
+    <meta property="og:image" content="https://netankur.github.io/assets/img/og-image.jpg" />
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://netankur.github.io/tool/pdf.html" />
+    <meta property="twitter:title" content="Text to PDF — NetAnkur" />
+    <meta property="twitter:description" content="Privacy-first Text to PDF generator. Customize typography, page size, margins, and export multi-page PDFs locally in your browser." />
+    <meta property="twitter:image" content="https://netankur.github.io/assets/img/og-image.jpg" />
     <link rel="icon" type="image/x-icon" href="../home/assets/img/favicon.ico" />
-  <title>PDF Generator</title>
-  <!-- Bootstrap CSS -->
-  <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
-  <!-- FontAwesome CSS -->
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <title>Text to PDF — NetAnkur</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-  <style>
-    body {
-      background-color: #292b2c; /* Dark background color */
-      color: #ffffff; /* Light text color */
-    }
+        :root {
+            --bg: #141415;
+            --surface: #19191b;
+            --surface-raised: #232325;
+            --text: #ededed;
+            --text-dim: #a1a1a6;
+            --text-muted: #85858b;
+            --line: rgba(237, 237, 237, 0.14);
+            --line-light: rgba(237, 237, 237, 0.08);
+            --accent: #f59e0b;
+            --accent-ink: #141415;
+            --font-ui: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+            --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+        }
 
-    .container {
-      max-width: 600px;
-      margin-top: 50px;
-    }
+        html, body {
+            font-family: var(--font-ui);
+            font-size: 14px;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
 
-    .tool {
-      background-color: #343a40; /* Darker background for tool */
-      padding: 20px;
-      border-radius: 10px;
-    }
+        @keyframes panelIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
 
-    .tool-title {
-      font-size: 24px;
-      font-weight: bold;
-      display: flex;
-      align-items: center;
-      margin-bottom: 20px;
-    }
+        .workbench {
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 24px 16px 48px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            animation: panelIn 0.35s var(--ease-out) both;
+        }
 
-    .tool-title i {
-      margin-right: 10px;
-      font-size: 32px;
-    }
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--line-light);
+            gap: 12px;
+        }
 
-    .form-group label {
-      color: #ffffff; /* Light text color for labels */
-    }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            font-weight: 500;
+        }
 
-    .form-control {
-      background-color: #454d55; /* Darker background for input fields */
-      color: #ffffff; /* Light text color for input fields */
-      border-color: #5a6268; /* Border color for input fields */
-    }
+        .brand-mark {
+            color: var(--accent);
+            font-weight: 600;
+        }
 
-    .form-check-label {
-      color: #ffffff; /* Light text color for checkboxes */
-    }
+        .topbar-meta {
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
 
-    .btn-primary {
-      background-color: #007bff; /* Primary button color */
-      border-color: #007bff; /* Primary button border color */
-    }
+        .grid-main {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
 
-    .btn-primary:hover {
-      background-color: #0069d9; /* Darker hover color */
-      border-color: #0062cc; /* Darker hover border color */
-    }
-  </style>
+        @media (min-width: 860px) {
+            .grid-main {
+                grid-template-columns: 340px 1fr;
+                align-items: start;
+            }
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--line-light);
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--line-light);
+        }
+
+        .panel-title {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .panel-meta {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        .field label {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+
+        .input {
+            width: 100%;
+            height: 36px;
+            padding: 0 10px;
+            background: var(--bg);
+            border: 1px solid var(--line-light);
+            border-radius: 6px;
+            color: var(--text);
+            font-family: var(--font-ui);
+            font-size: 0.85rem;
+            outline: none;
+            transition: border-color 0.15s var(--ease-out), background-color 0.15s var(--ease-out);
+        }
+
+        .input:focus {
+            border-color: var(--accent);
+            background: var(--surface-raised);
+        }
+
+        .toggle-row {
+            display: flex;
+            gap: 16px;
+            padding-top: 2px;
+        }
+
+        .checkbox-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .checkbox-label input {
+            accent-color: var(--accent);
+            width: 15px;
+            height: 15px;
+            cursor: pointer;
+        }
+
+        .editor-area {
+            width: 100%;
+            min-height: 380px;
+            padding: 14px;
+            background: var(--bg);
+            border: 1px solid var(--line-light);
+            border-radius: 8px;
+            color: var(--text);
+            font-family: var(--font-ui);
+            font-size: 0.92rem;
+            line-height: 1.6;
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.15s var(--ease-out), background-color 0.15s var(--ease-out);
+        }
+
+        .editor-area:focus {
+            border-color: var(--accent);
+            background: var(--surface-raised);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 36px;
+            padding: 0 14px;
+            border-radius: 6px;
+            border: 1px solid var(--line-light);
+            background: var(--surface-raised);
+            color: var(--text);
+            font-family: var(--font-ui);
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.15s var(--ease-out), border-color 0.15s var(--ease-out), color 0.15s var(--ease-out), transform 0.1s var(--ease-out);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: var(--text);
+            color: var(--bg);
+            border-color: transparent;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent);
+            color: var(--accent-ink);
+        }
+    </style>
 </head>
 <body>
+    <div class="workbench">
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-mark">&gt;</span>
+                <span>text.to.pdf</span>
+            </div>
+            <div class="topbar-meta">by NetAnkur</div>
+        </header>
 
-<div class="container">
-  <div class="tool">
-    <div class="tool-title">
-      <i class="fas fa-file-pdf"></i> PDF Generator
+        <form id="pdfForm" class="grid-main">
+            <aside class="panel">
+                <div class="panel-head">
+                    <span class="panel-title">Document Settings</span>
+                </div>
+
+                <div class="controls-grid">
+                    <div class="field full">
+                        <label for="docTitle">Document Title (optional)</label>
+                        <input type="text" id="docTitle" class="input" placeholder="Untitled Document">
+                    </div>
+                    <div class="field">
+                        <label for="pageSize">Page Size</label>
+                        <select id="pageSize" class="input">
+                            <option value="a4" selected>A4</option>
+                            <option value="letter">Letter</option>
+                            <option value="legal">Legal</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="orientation">Orientation</label>
+                        <select id="orientation" class="input">
+                            <option value="p" selected>Portrait</option>
+                            <option value="l">Landscape</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="contentFont">Font Family</label>
+                        <select id="contentFont" class="input">
+                            <option value="helvetica" selected>Helvetica (Sans)</option>
+                            <option value="times">Times (Serif)</option>
+                            <option value="courier">Courier (Mono)</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="fontSize">Font Size (pt)</label>
+                        <input type="number" id="fontSize" class="input" min="8" max="28" value="12">
+                    </div>
+                    <div class="field">
+                        <label for="lineHeight">Line Spacing</label>
+                        <select id="lineHeight" class="input">
+                            <option value="1.2">Compact (1.2)</option>
+                            <option value="1.5" selected>Normal (1.5)</option>
+                            <option value="1.8">Relaxed (1.8)</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="margin">Margin</label>
+                        <select id="margin" class="input">
+                            <option value="12">Small (12 mm)</option>
+                            <option value="18" selected>Medium (18 mm)</option>
+                            <option value="24">Large (24 mm)</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="textAlign">Alignment</label>
+                        <select id="textAlign" class="input">
+                            <option value="left" selected>Left</option>
+                            <option value="center">Center</option>
+                            <option value="right">Right</option>
+                            <option value="justify">Justify</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="pageNumbers">Page Numbers</label>
+                        <select id="pageNumbers" class="input">
+                            <option value="none" selected>None</option>
+                            <option value="center">Bottom Center</option>
+                            <option value="right">Bottom Right</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="textColor">Text Color</label>
+                        <input type="color" id="textColor" class="input" value="#171717" style="padding: 3px; cursor: pointer;">
+                    </div>
+                    <div class="field full">
+                        <label for="footerNote">Footer Note (optional)</label>
+                        <input type="text" id="footerNote" class="input" placeholder="e.g. Confidential — NetAnkur">
+                    </div>
+                    <div class="field full">
+                        <label>Text Style</label>
+                        <div class="toggle-row">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="boldContent">
+                                <span>Bold</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="italicContent">
+                                <span>Italic</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="field full">
+                        <label for="fileName">Output Filename</label>
+                        <input type="text" id="fileName" class="input" value="document.pdf" placeholder="document.pdf">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Generate &amp; Download PDF</button>
+            </aside>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <span class="panel-title">Content</span>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span class="panel-meta" id="wordCount">0 words · 0 chars</span>
+                        <button type="button" class="btn" id="clearTextBtn" style="height: 26px; padding: 0 8px; font-size: 0.75rem;">Clear</button>
+                    </div>
+                </div>
+                <textarea id="contentText" class="editor-area" placeholder="Type or paste your document content here..."></textarea>
+            </section>
+        </form>
     </div>
-    <form id="content">
-      <div class="form-group">
-        <label for="fontSize">Content Font Size:</label>
-        <input type="number" class="form-control" id="fontSize" name="fontSize" placeholder="Enter font size" value="12">
-        <div class="form-check">
-          <input class="form-check-input" type="checkbox" id="boldContent" name="boldContent">
-          <label class="form-check-label" for="boldContent">
-            Bold
-          </label>
-        </div>
-        <div class="form-check">
-          <input class="form-check-input" type="checkbox" id="italicContent" name="italicContent">
-          <label class="form-check-label" for="italicContent">
-            Italic
-          </label>
-        </div>
-        <div class="form-group">
-          <label for="contentFont">Content Font:</label>
-          <select class="form-control" id="contentFont" name="contentFont">
-            <option value="times">Times</option>
-            <option value="helvetica">Helvetica</option>
-            <option value="courier">Courier</option>
-          </select>
-        </div>
-      </div>
-      <div class="form-group">
-        <textarea class="form-control" name="text" id="contentText" rows="10" placeholder="Type here"></textarea>
-      </div>
-      <button type="submit" class="btn btn-primary"><i class="fas fa-file-pdf"></i> Generate PDF</button>
-    </form>
-  </div>
-</div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.3.5/jspdf.min.js"></script>
-<script>
-  document.getElementById('content').addEventListener('submit', onSubmit);
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+        const contentText = document.getElementById('contentText');
+        const wordCountEl = document.getElementById('wordCount');
 
-  function onSubmit(e) {
-    e.preventDefault();
+        contentText.addEventListener('input', () => {
+            const text = contentText.value;
+            const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+            wordCountEl.textContent = `${words} ${words === 1 ? 'word' : 'words'} · ${text.length} chars`;
+        });
 
-    // Get form values
-    var content = document.getElementById('contentText').value;
-    var contentFontSize = parseInt(document.getElementById('fontSize').value);
-    var boldContent = document.getElementById('boldContent').checked;
-    var italicContent = document.getElementById('italicContent').checked;
-    var contentFont = document.getElementById('contentFont').value;
+        document.getElementById('clearTextBtn').addEventListener('click', () => {
+            contentText.value = '';
+            wordCountEl.textContent = '0 words · 0 chars';
+        });
 
-    // Generate PDF
-    var pdf = new jsPDF();
+        document.getElementById('pdfForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const { jsPDF } = window.jspdf;
 
-    // Content settings
-    pdf.setFont(contentFont || 'times'); // Default content font or user input
-    pdf.setFontSize(contentFontSize || 12); // Default content font size or user input
-    pdf.setFontType("normal");
-    if (boldContent && italicContent) pdf.setFontStyle('bolditalic');
-    else if (boldContent) pdf.setFontType('bold');
-    else if (italicContent) pdf.setFontStyle('italic');
+            const docTitle = document.getElementById('docTitle').value.trim();
+            const pageSize = document.getElementById('pageSize').value;
+            const orientation = document.getElementById('orientation').value;
+            const font = document.getElementById('contentFont').value;
+            const fontSize = parseFloat(document.getElementById('fontSize').value) || 12;
+            const lineHeight = parseFloat(document.getElementById('lineHeight').value) || 1.5;
+            const margin = parseFloat(document.getElementById('margin').value) || 18;
+            const textAlign = document.getElementById('textAlign').value;
+            const pageNumbers = document.getElementById('pageNumbers').value;
+            const textColor = document.getElementById('textColor').value || '#171717';
+            const footerNote = document.getElementById('footerNote').value.trim();
+            const isBold = document.getElementById('boldContent').checked;
+            const isItalic = document.getElementById('italicContent').checked;
+            let fileName = document.getElementById('fileName').value.trim() || 'document.pdf';
+            if (!fileName.toLowerCase().endsWith('.pdf')) fileName += '.pdf';
 
-    var d = new Date();
-    var num1 = d.getFullYear() + "" + (d.getMonth() + 1) + "" + d.getDate() + "" + d.getHours() + "" + d.getMinutes() + "" + d.getSeconds();
+            const doc = new jsPDF({ orientation, unit: 'mm', format: pageSize });
+            const pageW = doc.internal.pageSize.getWidth();
+            const pageH = doc.internal.pageSize.getHeight();
+            const maxW = pageW - margin * 2;
+            let y = margin;
 
-    // Handle page/line wrapping
-    var width = 210, // width of A4 in mm
-        height = 297, // height of A4 in mm
-        lMargin = 15,
-        rMargin = 15,
-        tMargin = 15,
-        bMargin = 15;
+            doc.setTextColor(textColor);
 
-    var lineHeight = pdf.getTextDimensions('X').h / 3,
-        page = 1,
-        top = tMargin;
+            if (docTitle) {
+                doc.setFont(font, 'bold');
+                doc.setFontSize(fontSize + 6);
+                const titleLines = doc.splitTextToSize(docTitle, maxW);
+                const titleStep = (fontSize + 6) * 0.352778 * 1.3;
+                titleLines.forEach(line => {
+                    const tx = textAlign === 'center' ? pageW / 2 : textAlign === 'right' ? pageW - margin : margin;
+                    doc.text(line, tx, y, { align: textAlign === 'justify' ? 'left' : textAlign });
+                    y += titleStep;
+                });
+                y += 4;
+            }
 
-    var addFooter = function() {
-      pdf.text('' + page, width - 8 - pdf.getTextDimensions('' + page).w / 2, height - 8);
-      pdf.text('', width - 200, height - 1);
-    };
+            let style = 'normal';
+            if (isBold && isItalic) style = 'bolditalic';
+            else if (isBold) style = 'bold';
+            else if (isItalic) style = 'italic';
 
-    var addPage = function() {
-      pdf.addPage();
-      top = tMargin;
-      page++;
-      addFooter();
-    };
+            doc.setFont(font, style);
+            doc.setFontSize(fontSize);
 
-    addFooter();
+            const lineStep = fontSize * 0.352778 * lineHeight;
+            const lines = doc.splitTextToSize(contentText.value || '', maxW);
 
-    var options = { }; // Removed align option
+            lines.forEach(line => {
+                if (y + lineStep > pageH - margin - (pageNumbers !== 'none' || footerNote ? 8 : 0)) {
+                    doc.addPage();
+                    y = margin;
+                }
+                const lx = textAlign === 'center' ? pageW / 2 : textAlign === 'right' ? pageW - margin : margin;
+                doc.text(line, lx, y, { align: textAlign, maxWidth: textAlign === 'justify' ? maxW : undefined });
+                y += lineStep;
+            });
 
-    var lines = pdf.splitTextToSize(content, (width - lMargin - rMargin));
-    for (var i = 0; i < lines.length; i++) {
-      if (top + bMargin > height) {
-        addPage();
-      }
-      pdf.text(lines[i], lMargin, top, options);
-      top += lineHeight;
-    }
+            if (pageNumbers !== 'none' || footerNote) {
+                const totalPages = doc.internal.getNumberOfPages();
+                doc.setFont(font, 'normal');
+                doc.setFontSize(9);
+                doc.setTextColor('#71717a');
+                for (let p = 1; p <= totalPages; p++) {
+                    doc.setPage(p);
+                    const fy = pageH - 10;
+                    if (footerNote) {
+                        doc.text(footerNote, margin, fy);
+                    }
+                    if (pageNumbers === 'center') {
+                        doc.text(`${p} / ${totalPages}`, pageW / 2, fy, { align: 'center' });
+                    } else if (pageNumbers === 'right') {
+                        doc.text(`${p} / ${totalPages}`, pageW - margin, fy, { align: 'right' });
+                    }
+                }
+            }
 
-    pdf.save('PDF ' + num1 + '.pdf');
-  }
-
-  // Local Storage Functions (unchanged)
-  const LocalData = document.getElementById('content');
-  const formInputs = LocalData.querySelectorAll('input, textarea');
-
-  formInputs.forEach(function(input) {
-    input.addEventListener('input', function() {
-      saveFormDataToLocalStorage();
-    });
-  });
-
-  function saveFormDataToLocalStorage() {
-    const formData = {};
-
-    formInputs.forEach(function(input) {
-      formData[input.name] = input.value;
-    });
-
-    localStorage.setItem('PdfData', JSON.stringify(formData));
-  }
-
-  function loadFormDataFromLocalStorage() {
-    const savedData = localStorage.getItem('PdfData');
-
-    if (savedData) {
-      const formData = JSON.parse(savedData);
-      formInputs.forEach(function(input) {
-        input.value = formData[input.name] || '';
-      });
-    }
-  }
-
-  loadFormDataFromLocalStorage();
-
-</script>
-
+            doc.save(fileName);
+        });
+    </script>
 </body>
 </html>
