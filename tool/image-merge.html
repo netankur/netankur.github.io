@@ -3,261 +3,783 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Merge multiple images into one with our easy-to-use Image Merge Tool. Choose between horizontal or vertical layouts, adjust sizes automatically, and download your merged image with custom file size options. Perfect for creating collages or combining images for presentations and projects." />
-    <meta name="author" content="Netankur" />
-    <meta name="keywords" content="Image Resize">
+    <meta name="description" content="Privacy-first Image Merger. Combine multiple images horizontally, vertically, or in a grid with custom spacing, background, and format locally in your browser." />
+    <meta name="author" content="NetAnkur" />
+    <meta name="keywords" content="image merger, combine images, merge photos, collage maker, NetAnkur">
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://netankur.github.io/tool/image-merge.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://netankur.github.io/tool/image-merge.html" />
+    <meta property="og:title" content="Image Merger — NetAnkur" />
+    <meta property="og:description" content="Privacy-first Image Merger. Combine multiple images horizontally, vertically, or in a grid with custom spacing, background, and format locally in your browser." />
+    <meta property="og:image" content="https://netankur.github.io/assets/img/og-image.jpg" />
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://netankur.github.io/tool/image-merge.html" />
+    <meta property="twitter:title" content="Image Merger — NetAnkur" />
+    <meta property="twitter:description" content="Privacy-first Image Merger. Combine multiple images horizontally, vertically, or in a grid with custom spacing, background, and format locally in your browser." />
+    <meta property="twitter:image" content="https://netankur.github.io/assets/img/og-image.jpg" />
     <link rel="icon" type="image/x-icon" href="../home/assets/img/favicon.ico" />
-    <title>Image Merger</title>
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <title>Image Merger — NetAnkur</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
-        body {
-            background-color: #2d2d2d;
-            color: #ffffff;
-            margin-top: 50px; /* Adjusted margin for better view */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
-        .form-control {
-            background-color: #393939;
-            color: #ffffff;
+
+        :root {
+            --bg: #141415;
+            --surface: #19191b;
+            --surface-raised: #232325;
+            --text: #ededed;
+            --text-dim: #a1a1a6;
+            --text-muted: #85858b;
+            --line: rgba(237, 237, 237, 0.14);
+            --line-light: rgba(237, 237, 237, 0.08);
+            --accent: #f59e0b;
+            --accent-ink: #141415;
+            --positive: #4cc38a;
+            --danger: #e5484d;
+            --font-ui: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+            --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
         }
+
+        html, body {
+            font-family: var(--font-ui);
+            font-size: 14px;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        @keyframes panelIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .workbench {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 24px 16px 48px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            animation: panelIn 0.35s var(--ease-out) both;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--line-light);
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .brand-mark {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .topbar-meta {
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .grid-main {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 900px) {
+            .grid-main {
+                grid-template-columns: 360px 1fr;
+                align-items: start;
+            }
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--line-light);
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--line-light);
+        }
+
+        .panel-title {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .panel-meta {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        .field label {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+
+        .input {
+            width: 100%;
+            height: 36px;
+            padding: 0 10px;
+            background: var(--bg);
+            border: 1px solid var(--line-light);
+            border-radius: 6px;
+            color: var(--text);
+            font-family: var(--font-ui);
+            font-size: 0.85rem;
+            outline: none;
+            transition: border-color 0.15s var(--ease-out), background-color 0.15s var(--ease-out);
+        }
+
+        .input:focus {
+            border-color: var(--accent);
+            background: var(--surface-raised);
+        }
+
+        .range-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .slider {
+            flex: 1;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .range-val {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-size: 0.82rem;
+            color: var(--text);
+            min-width: 42px;
+            text-align: right;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 36px;
+            padding: 0 14px;
+            border-radius: 6px;
+            border: 1px solid var(--line-light);
+            background: var(--surface-raised);
+            color: var(--text);
+            font-family: var(--font-ui);
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.15s var(--ease-out), border-color 0.15s var(--ease-out), color 0.15s var(--ease-out), transform 0.1s var(--ease-out);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
         .btn-primary {
-            background-color: #007bff;
-            border-color: #007bff;
+            background: var(--text);
+            color: var(--bg);
+            border-color: transparent;
+            width: 100%;
         }
-        .btn-primary:hover {
-            background-color: #0069d9;
-            border-color: #0062cc;
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent);
+            color: var(--accent-ink);
         }
+
         .btn-success {
-            background-color: #28a745;
-            border-color: #28a745;
+            background: var(--positive);
+            color: var(--bg);
+            border-color: transparent;
+            width: 100%;
         }
-        .btn-success:hover {
-            background-color: #218838;
-            border-color: #1e7e34;
+
+        .btn-success:hover:not(:disabled) {
+            filter: brightness(1.06);
         }
-        .btn-dark {
-            background-color: #343a40;
-            border-color: #343a40;
+
+        .btn-danger {
+            color: var(--danger);
         }
-        .btn-dark:hover {
-            background-color: #23272b;
-            border-color: #1d2124;
+
+        .btn-danger:hover:not(:disabled) {
+            background: rgba(229, 72, 77, 0.12);
+            border-color: rgba(229, 72, 77, 0.3);
         }
-        .container {
-            max-width: 800px; /* Adjusted max-width for better responsiveness */
+
+        .btn-sm {
+            height: 28px;
+            padding: 0 8px;
+            font-size: 0.78rem;
         }
-        .input-group {
-            margin-bottom: 10px;
+
+        /* Upload Zone */
+        .upload-zone {
+            border: 1.5px dashed var(--line);
+            border-radius: 8px;
+            padding: 24px 16px;
+            text-align: center;
+            cursor: pointer;
+            background: var(--bg);
+            transition: border-color 0.16s var(--ease-out), background-color 0.16s var(--ease-out);
         }
-        .input-group-prepend .input-group-text {
-            background-color: #6c757d;
-            color: #ffffff;
-            border-color: #6c757d;
+
+        .upload-zone:hover,
+        .upload-zone.dragover {
+            border-color: var(--accent);
+            background: var(--surface-raised);
         }
-        .input-group-prepend .input-group-text:hover {
-            background-color: #5a6268;
-            border-color: #545b62;
+
+        .upload-icon {
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            display: inline-flex;
+            transition: color 0.16s var(--ease-out), transform 0.2s var(--ease-out);
+        }
+
+        .upload-zone:hover .upload-icon {
+            color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .upload-text {
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .upload-sub {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* Queue */
+        .queue-strip {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .queue-item {
+            flex: 0 0 120px;
+            background: var(--bg);
+            border: 1px solid var(--line-light);
+            border-radius: 6px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .queue-thumb {
+            height: 76px;
+            background: #0e0e10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+        }
+
+        .queue-thumb img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .queue-actions {
+            display: flex;
+            border-top: 1px solid var(--line-light);
+        }
+
+        .queue-actions button {
+            flex: 1;
+            height: 24px;
+            background: transparent;
+            border: none;
+            color: var(--text-dim);
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+
+        .queue-actions button:hover {
+            background: var(--surface-raised);
+            color: var(--text);
+        }
+
+        /* Preview Stage */
+        .preview-stage {
+            background: var(--bg);
+            border: 1px solid var(--line-light);
+            border-radius: 8px;
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            overflow: auto;
+        }
+
+        .preview-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+        }
+
+        .preview-img {
+            max-width: 100%;
+            max-height: 460px;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .info-box {
+            background: var(--bg);
+            border: 1px solid var(--line-light);
+            border-radius: 6px;
+            padding: 10px 12px;
+        }
+
+        .info-label {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+        }
+
+        .info-value {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-size: 0.85rem;
+            color: var(--text);
+            font-weight: 500;
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1 class="mb-4"><i class="fas fa-images"></i> Image Merger</h1>
-        
-        <div class="input-group mb-3">
-            <div class="custom-file">
-                <input type="file" class="custom-file-input" accept="image/*" id="imageFiles" multiple>
-                <label class="custom-file-label" for="imageFiles">Choose files</label>
+    <div class="workbench">
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-mark">&gt;</span>
+                <span>image.merger</span>
             </div>
-        </div>
-        
-        <div class="row mb-3">
-            <div class="col-md-4">
-                <div class="input-group">
-                    <div class="input-group-prepend">
-                        <label class="input-group-text" for="mergeDirection">Merge Direction</label>
-                    </div>
-                    <select class="custom-select" id="mergeDirection">
-                        <option value="horizontal">Horizontal</option>
-                        <option value="vertical">Vertical</option>
-                    </select>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="input-group">
-                    <div class="input-group-prepend">
-                        <label class="input-group-text" for="autoAdjust">Auto Adjust Size</label>
-                    </div>
-                    <select class="custom-select" id="autoAdjust">
-                        <option value="true">On</option>
-                        <option value="false">Off</option>
-                    </select>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="input-group">
-                    <div class="input-group-prepend">
-                        <label class="input-group-text" for="imageSizeLimit">Max File Size (KB)</label>
-                    </div>
-                    <input type="number" class="form-control" id="imageSizeLimit" value="400">
-                </div>
-            </div>
-        </div>
+            <div class="topbar-meta">by NetAnkur</div>
+        </header>
 
-        <div class="row mb-3">
-            <div class="col-md-4">
-                <div class="input-group">
-                    <div class="input-group-prepend">
-                        <label class="input-group-text" for="imageGap">Image Gap (px)</label>
-                    </div>
-                    <input type="number" class="form-control" id="imageGap" value="0">
+        <div class="grid-main">
+            <aside class="panel">
+                <div class="panel-head">
+                    <span class="panel-title">Merge Settings</span>
                 </div>
-            </div>
-        </div>
-        
-        <div class="row">
-            <div class="col-md-12">
-                <button class="btn btn-primary" onclick="mergeImages()"><i class="fas fa-images"></i> Merge Images</button>
-                <button class="btn btn-success ml-2" onclick="downloadMergedImage()"><i class="fas fa-download"></i> Download JPG</button>
-            </div>
-        </div>
-        
-        <div class="row mt-4">
-            <div class="col-md-12">
-                <h3>Merged Image:</h3>
-                <img id="mergedImage" class="img-fluid">
-            </div>
+
+                <div class="controls-grid">
+                    <div class="field">
+                        <label for="layoutMode">Layout</label>
+                        <select id="layoutMode" class="input">
+                            <option value="horizontal" selected>Horizontal</option>
+                            <option value="vertical">Vertical</option>
+                            <option value="grid2">Grid (2 Cols)</option>
+                            <option value="grid3">Grid (3 Cols)</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="sizeMode">Size Matching</label>
+                        <select id="sizeMode" class="input">
+                            <option value="first" selected>Match First</option>
+                            <option value="largest">Match Largest</option>
+                            <option value="smallest">Match Smallest</option>
+                            <option value="original">Original Size</option>
+                        </select>
+                    </div>
+                    <div class="field full">
+                        <label for="gapRange">Spacing / Gap</label>
+                        <div class="range-row">
+                            <input type="range" id="gapRange" class="slider" min="0" max="48" step="4" value="0">
+                            <span class="range-val" id="gapVal">0 px</span>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="bgColor">Background</label>
+                        <input type="color" id="bgColor" class="input" value="#141415" style="padding: 3px; cursor: pointer;">
+                    </div>
+                    <div class="field">
+                        <label for="format">Output Format</label>
+                        <select id="format" class="input">
+                            <option value="image/jpeg" selected>JPEG</option>
+                            <option value="image/webp">WebP</option>
+                            <option value="image/png">PNG (Lossless)</option>
+                        </select>
+                    </div>
+                    <div class="field full">
+                        <label for="qualityRange">Quality (JPEG / WebP)</label>
+                        <div class="range-row">
+                            <input type="range" id="qualityRange" class="slider" min="10" max="100" value="92">
+                            <span class="range-val" id="qualityVal">92%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="btn btn-primary" id="mergeBtn" disabled>Merge Images</button>
+                <button type="button" class="btn btn-success" id="downloadBtn" style="display: none;">Download Merged Image</button>
+            </aside>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <span class="panel-title">Images &amp; Preview</span>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span class="panel-meta" id="imageCount">0 images</span>
+                        <button type="button" class="btn btn-sm btn-danger" id="clearBtn" style="display: none;">Clear</button>
+                    </div>
+                </div>
+
+                <div class="upload-zone" id="uploadZone">
+                    <div class="upload-icon">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    </div>
+                    <div class="upload-text">Drop images or click to add</div>
+                    <div class="upload-sub">PNG, JPG, WEBP — processed locally</div>
+                    <input type="file" id="fileInput" accept="image/*" multiple>
+                </div>
+
+                <div id="queueStrip" class="queue-strip" style="display: none;"></div>
+
+                <div class="preview-stage">
+                    <div class="preview-placeholder" id="placeholder">
+                        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
+                        <span>Add 2 or more images to merge</span>
+                    </div>
+                    <img id="previewImg" class="preview-img" alt="Merged preview">
+                </div>
+
+                <div class="info-grid">
+                    <div class="info-box">
+                        <div class="info-label">Dimensions</div>
+                        <div class="info-value" id="dimInfo">-</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-label">File Size</div>
+                        <div class="info-value" id="sizeInfo">-</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-label">Format</div>
+                        <div class="info-value" id="fmtInfo">-</div>
+                    </div>
+                </div>
+            </section>
         </div>
     </div>
 
-    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"></script> <!-- For image processing, if needed -->
     <script>
-        function mergeImages() {
-            const inputFiles = document.getElementById('imageFiles').files;
-            const mergeDirection = document.getElementById('mergeDirection').value;
-            const autoAdjust = document.getElementById('autoAdjust').value === 'true';
-            const imageGap = parseInt(document.getElementById('imageGap').value) || 0;
-            const maxSizeKB = parseInt(document.getElementById('imageSizeLimit').value) || 0; // Maximum file size limit in KB
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+        const queueStrip = document.getElementById('queueStrip');
+        const imageCountEl = document.getElementById('imageCount');
+        const clearBtn = document.getElementById('clearBtn');
+        const mergeBtn = document.getElementById('mergeBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const previewImg = document.getElementById('previewImg');
+        const placeholder = document.getElementById('placeholder');
+        const gapRange = document.getElementById('gapRange');
+        const gapVal = document.getElementById('gapVal');
+        const qualityRange = document.getElementById('qualityRange');
+        const qualityVal = document.getElementById('qualityVal');
 
-            if (inputFiles.length < 2) {
-                alert('Please select at least two images to merge.');
-                return;
+        let items = []; // { img, src, rotation }
+        let mergedUrl = null;
+        let mergedExt = 'png';
+
+        const formatSelect = document.getElementById('format');
+
+        function updateQualityState() {
+            const isPng = formatSelect.value === 'image/png';
+            qualityRange.disabled = isPng;
+            qualityVal.textContent = isPng ? 'Lossless' : `${qualityRange.value}%`;
+        }
+
+        formatSelect.addEventListener('change', updateQualityState);
+        gapRange.addEventListener('input', () => { gapVal.textContent = `${gapRange.value} px`; });
+        qualityRange.addEventListener('input', updateQualityState);
+        updateQualityState();
+
+        uploadZone.addEventListener('click', () => fileInput.click());
+        uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+        uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+            fileInput.value = '';
+        });
+
+        function handleFiles(fileList) {
+            Array.from(fileList).filter(f => f.type.startsWith('image/')).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        items.push({ img, src: ev.target.result, rotation: 0 });
+                        renderQueue();
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function renderQueue() {
+            imageCountEl.textContent = `${items.length} ${items.length === 1 ? 'image' : 'images'}`;
+            clearBtn.style.display = items.length ? 'inline-flex' : 'none';
+            mergeBtn.disabled = items.length < 2;
+            queueStrip.style.display = items.length ? 'flex' : 'none';
+            queueStrip.innerHTML = '';
+
+            items.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = 'queue-item';
+                div.innerHTML = `
+                    <div class="queue-thumb">
+                        <img src="${item.src}" style="transform: rotate(${item.rotation}deg);" alt="Image ${idx + 1}">
+                    </div>
+                    <div class="queue-actions">
+                        <button type="button" onclick="moveItem(${idx}, -1)" title="Move Left">&larr;</button>
+                        <button type="button" onclick="rotateItem(${idx})" title="Rotate">&#8635;</button>
+                        <button type="button" onclick="moveItem(${idx}, 1)" title="Move Right">&rarr;</button>
+                        <button type="button" onclick="removeItem(${idx})" title="Remove">&times;</button>
+                    </div>
+                `;
+                queueStrip.appendChild(div);
+            });
+        }
+
+        window.moveItem = (idx, dir) => {
+            const target = idx + dir;
+            if (target < 0 || target >= items.length) return;
+            [items[idx], items[target]] = [items[target], items[idx]];
+            renderQueue();
+        };
+
+        window.rotateItem = (idx) => {
+            items[idx].rotation = (items[idx].rotation + 90) % 360;
+            renderQueue();
+        };
+
+        window.removeItem = (idx) => {
+            items.splice(idx, 1);
+            renderQueue();
+        };
+
+        clearBtn.addEventListener('click', () => {
+            items = [];
+            renderQueue();
+            previewImg.style.display = 'none';
+            placeholder.style.display = 'flex';
+            downloadBtn.style.display = 'none';
+            document.getElementById('dimInfo').textContent = '-';
+            document.getElementById('sizeInfo').textContent = '-';
+            document.getElementById('fmtInfo').textContent = '-';
+        });
+
+        function getRotatedDims(item) {
+            const swap = item.rotation === 90 || item.rotation === 270;
+            return {
+                w: swap ? item.img.height : item.img.width,
+                h: swap ? item.img.width : item.img.height
+            };
+        }
+
+        function formatBytes(bytes) {
+            if (bytes < 1024) return `${bytes} B`;
+            if (bytes < 1048576) return `${(bytes / 1024).toFixed(1)} KB`;
+            return `${(bytes / 1048576).toFixed(2)} MB`;
+        }
+
+        mergeBtn.addEventListener('click', async () => {
+            if (items.length < 2) return;
+            const layout = document.getElementById('layoutMode').value;
+            const sizeMode = document.getElementById('sizeMode').value;
+            const gap = parseInt(gapRange.value) || 0;
+            const bgColor = document.getElementById('bgColor').value;
+            const format = document.getElementById('format').value;
+            const quality = parseInt(qualityRange.value) / 100;
+
+            const dims = items.map(getRotatedDims);
+            let targetW = dims[0].w;
+            let targetH = dims[0].h;
+
+            if (sizeMode === 'largest') {
+                targetW = Math.max(...dims.map(d => d.w));
+                targetH = Math.max(...dims.map(d => d.h));
+            } else if (sizeMode === 'smallest') {
+                targetW = Math.min(...dims.map(d => d.w));
+                targetH = Math.min(...dims.map(d => d.h));
             }
 
-            // Create a new canvas element
+            const sized = dims.map(d => {
+                if (sizeMode === 'original') return d;
+                if (layout === 'horizontal') {
+                    const scale = targetH / d.h;
+                    return { w: Math.round(d.w * scale), h: targetH };
+                }
+                const scale = targetW / d.w;
+                return { w: targetW, h: Math.round(d.h * scale) };
+            });
+
             const canvas = document.createElement('canvas');
             const ctx = canvas.getContext('2d');
 
-            // Array to hold loaded image objects
-            const images = [];
-
-            // Function to load each image and store in array
-            function loadImage(file, index) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    const img = new Image();
-                    img.onload = function() {
-                        images[index] = {
-                            img: img,
-                            width: img.width,
-                            height: img.height
-                        };
-
-                        // Determine maximum dimensions for auto adjust
-                        let maxWidth = 0;
-                        let maxHeight = 0;
-
-                        if (autoAdjust) {
-                            images.forEach(image => {
-                                maxWidth = Math.max(maxWidth, image.width);
-                                maxHeight = Math.max(maxHeight, image.height);
-                            });
-                        }
-
-                        // Update image dimensions based on auto adjust setting
-                        images.forEach(image => {
-                            if (autoAdjust) {
-                                image.width = maxWidth;
-                                image.height = maxHeight;
-                            }
-                            // Here you can add additional logic for adjusting dimensions as needed
-                        });
-
-                        // Update merged image dimensions
-                        let mergedWidth = 0;
-                        let mergedHeight = 0;
-
-                        if (mergeDirection === 'horizontal') {
-                            mergedWidth = images.reduce((totalWidth, image) => totalWidth + image.width, 0) + (images.length - 1) * imageGap;
-                            mergedHeight = Math.max(...images.map(image => image.height));
-                        } else { // vertical
-                            mergedWidth = Math.max(...images.map(image => image.width));
-                            mergedHeight = images.reduce((totalHeight, image) => totalHeight + image.height, 0) + (images.length - 1) * imageGap;
-                        }
-
-                        // Set canvas dimensions
-                        canvas.width = mergedWidth;
-                        canvas.height = mergedHeight;
-
-                        // Clear canvas
-                        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-                        // Draw images onto canvas
-                        let currentX = 0;
-                        let currentY = 0;
-
-                        images.forEach((image, idx) => {
-                            if (mergeDirection === 'horizontal') {
-                                ctx.drawImage(image.img, currentX, (mergedHeight - image.height) / 2, image.width, image.height);
-                                currentX += image.width + imageGap;
-                            } else { // vertical
-                                ctx.drawImage(image.img, (mergedWidth - image.width) / 2, currentY, image.width, image.height);
-                                currentY += image.height + imageGap;
-                            }
-                        });
-
-                        // Display the merged image
-                        const mergedImage = document.getElementById('mergedImage');
-                        mergedImage.src = canvas.toDataURL('image/jpeg', calculateQuality(canvas, maxSizeKB)); // Adjust quality based on size limit
-                    };
-                    img.src = e.target.result;
-                };
-                reader.readAsDataURL(file);
-            }
-
-            // Load each selected image
-            for (let i = 0; i < inputFiles.length; i++) {
-                loadImage(inputFiles[i], i);
-            }
-        }
-
-        // Function to calculate JPEG quality based on desired size limit
-        function calculateQuality(canvas, maxSizeKB) {
-            const dataUrl = canvas.toDataURL('image/jpeg');
-            const fileSizeBytes = dataUrl.length * (3/4); // Base64-encoded data is roughly 3/4 of original binary size
-            const maxSizeBytes = maxSizeKB * 1024;
-
-            if (fileSizeBytes <= maxSizeBytes) {
-                return 1.0; // If already within limit, maintain maximum quality
+            if (layout === 'horizontal') {
+                canvas.width = sized.reduce((a, b) => a + b.w, 0) + gap * (sized.length - 1);
+                canvas.height = Math.max(...sized.map(d => d.h));
+            } else if (layout === 'vertical') {
+                canvas.width = Math.max(...sized.map(d => d.w));
+                canvas.height = sized.reduce((a, b) => a + b.h, 0) + gap * (sized.length - 1);
             } else {
-                return maxSizeBytes / fileSizeBytes; // Adjust quality to meet size limit
+                const cols = layout === 'grid2' ? 2 : 3;
+                const rows = Math.ceil(sized.length / cols);
+                const cellW = Math.max(...sized.map(d => d.w));
+                const cellH = Math.max(...sized.map(d => d.h));
+                canvas.width = cellW * cols + gap * (cols - 1);
+                canvas.height = cellH * rows + gap * (rows - 1);
             }
-        }
 
-        function downloadMergedImage() {
-            const mergedImage = document.getElementById('mergedImage');
-            const link = document.createElement('a');
-            link.download = 'merged_image_' + generateRandomNumber() + '.jpg'; // Random number filename
-            link.href = mergedImage.src;
-            link.click();
-        }
+            ctx.fillStyle = bgColor;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        // Function to generate a random number for file name
-        function generateRandomNumber() {
-            return Math.floor(Math.random() * 1000000);
-        }
+            let offsetX = 0;
+            let offsetY = 0;
+            const cols = layout === 'grid2' ? 2 : layout === 'grid3' ? 3 : 1;
+            const cellW = Math.max(...sized.map(d => d.w));
+            const cellH = Math.max(...sized.map(d => d.h));
+
+            items.forEach((item, i) => {
+                const d = sized[i];
+                let x = offsetX;
+                let y = offsetY;
+
+                if (layout === 'grid2' || layout === 'grid3') {
+                    const col = i % cols;
+                    const row = Math.floor(i / cols);
+                    x = col * (cellW + gap) + (cellW - d.w) / 2;
+                    y = row * (cellH + gap) + (cellH - d.h) / 2;
+                } else if (layout === 'horizontal') {
+                    y = (canvas.height - d.h) / 2;
+                    offsetX += d.w + gap;
+                } else {
+                    x = (canvas.width - d.w) / 2;
+                    offsetY += d.h + gap;
+                }
+
+                ctx.save();
+                ctx.translate(x + d.w / 2, y + d.h / 2);
+                ctx.rotate((item.rotation * Math.PI) / 180);
+                const swap = item.rotation === 90 || item.rotation === 270;
+                ctx.drawImage(item.img, -(swap ? d.h : d.w) / 2, -(swap ? d.w : d.h) / 2, swap ? d.h : d.w, swap ? d.w : d.h);
+                ctx.restore();
+            });
+
+            const extMap = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
+            mergedExt = extMap[format] || 'png';
+
+            const blob = await new Promise(resolve => canvas.toBlob(resolve, format, quality));
+            if (mergedUrl) URL.revokeObjectURL(mergedUrl);
+            mergedUrl = URL.createObjectURL(blob);
+
+            previewImg.src = mergedUrl;
+            previewImg.style.display = 'block';
+            placeholder.style.display = 'none';
+            downloadBtn.style.display = 'inline-flex';
+
+            document.getElementById('dimInfo').textContent = `${canvas.width} × ${canvas.height}`;
+            document.getElementById('sizeInfo').textContent = formatBytes(blob.size);
+            document.getElementById('fmtInfo').textContent = mergedExt.toUpperCase();
+        });
+
+        downloadBtn.addEventListener('click', () => {
+            if (!mergedUrl) return;
+            const a = document.createElement('a');
+            a.href = mergedUrl;
+            a.download = `merged-image.${mergedExt}`;
+            a.click();
+        });
     </script>
 </body>
 </html>
