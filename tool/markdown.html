@@ -3,229 +3,381 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Markdown Editor</title>
-
-    <!-- External Libraries -->
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github-dark.min.css">
-
+    <meta name="description" content="Privacy-first Markdown Editor & Live Preview. Write Markdown with formatting shortcuts, word count, and instant .md or .html export." />
+    <meta name="author" content="NetAnkur" />
+    <meta name="keywords" content="markdown editor, online markdown preview, md to html, NetAnkur">
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://netankur.github.io/tool/markdown.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://netankur.github.io/tool/markdown.html" />
+    <meta property="og:title" content="Markdown Studio — NetAnkur" />
+    <meta property="og:description" content="Privacy-first Markdown Editor & Live Preview. Write Markdown with formatting shortcuts, word count, and instant .md or .html export." />
+    <meta property="og:image" content="https://netankur.github.io/assets/img/og-image.jpg" />
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://netankur.github.io/tool/markdown.html" />
+    <meta property="twitter:title" content="Markdown Studio — NetAnkur" />
+    <meta property="twitter:description" content="Privacy-first Markdown Editor & Live Preview. Write Markdown with formatting shortcuts, word count, and instant .md or .html export." />
+    <meta property="twitter:image" content="https://netankur.github.io/assets/img/og-image.jpg" />
+    <link rel="icon" type="image/x-icon" href="../home/assets/img/favicon.ico" />
+    <title>Markdown Studio — NetAnkur</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --bg-color: #fff;
-            --text-color: #000;
-            --editor-bg: #f7f7f7;
-            --preview-bg: #eee;
-        }
-
-        .dark-mode {
-            --bg-color: #1e1e1e;
-            --text-color: #f5f5f5;
-            --editor-bg: #2d2d2d;
-            --preview-bg: #333;
-        }
-
-        body {
-            font-family: Arial, sans-serif;
-            background: var(--bg-color);
-            color: var(--text-color);
+        *, *::before, *::after {
             margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #141415;
+            --surface: #19191b;
+            --surface-raised: #232325;
+            --text: #ededed;
+            --text-dim: #a1a1a6;
+            --text-muted: #85858b;
+            --line: rgba(237, 237, 237, 0.14);
+            --line-light: rgba(237, 237, 237, 0.08);
+            --accent: #f59e0b;
+            --accent-ink: #141415;
+            --danger: #e5484d;
+            --font-ui: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+            --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        html, body {
+            height: 100%;
+            font-family: var(--font-ui);
+            font-size: 14px;
+            background: var(--bg);
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+            overflow: hidden;
+        }
+
+        .app {
             display: flex;
             flex-direction: column;
             height: 100vh;
         }
 
-        .toolbar {
+        .topbar {
+            min-height: 50px;
+            padding: 8px 16px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--line-light);
             display: flex;
-            gap: 10px;
-            padding: 10px;
-            background: var(--editor-bg);
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
         }
 
-        .toolbar button {
-            padding: 8px;
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .brand-mark { color: var(--accent); font-weight: 600; }
+        .brand-credit { font-size: 0.78rem; color: var(--text-muted); font-weight: 400; }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 30px;
+            padding: 0 10px;
+            border-radius: 6px;
+            border: 1px solid var(--line-light);
+            background: var(--surface-raised);
+            color: var(--text);
+            font-family: var(--font-ui);
+            font-size: 0.8rem;
+            font-weight: 500;
             cursor: pointer;
-            background: var(--preview-bg);
-            color: var(--text-color);
-            border: none;
-            border-radius: 4px;
+            transition: background-color 0.15s var(--ease-out), border-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
         }
 
-        .editor-container {
+        .btn:hover { background: #2c2c30; border-color: var(--line); }
+
+        .btn-primary {
+            background: var(--text);
+            color: var(--bg);
+            border-color: transparent;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent);
+            color: var(--accent-ink);
+        }
+
+        .btn-danger { color: var(--danger); }
+
+        .format-bar {
+            height: 38px;
+            padding: 0 12px;
+            background: var(--bg);
+            border-bottom: 1px solid var(--line-light);
             display: flex;
-            flex: 1;
-            overflow: hidden;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            overflow-x: auto;
         }
 
-        textarea, #preview {
-            width: 50%;
-            height: 100%;
+        .format-group {
+            display: flex;
+            gap: 4px;
+        }
+
+        .fmt-btn {
+            height: 26px;
+            min-width: 28px;
+            padding: 0 8px;
+            border-radius: 4px;
+            border: 1px solid var(--line-light);
+            background: var(--surface);
+            color: var(--text-dim);
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+
+        .fmt-btn:hover {
+            background: var(--surface-raised);
+            color: var(--text);
+        }
+
+        .stats {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .editor-pane {
+            border-right: 1px solid var(--line-light);
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        #mdInput {
+            flex: 1;
+            width: 100%;
+            padding: 20px;
+            background: var(--bg);
             border: none;
-            padding: 10px;
-            font-size: 16px;
+            color: var(--text);
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            line-height: 1.65;
             resize: none;
             outline: none;
+        }
+
+        .preview-pane {
+            background: var(--surface);
             overflow-y: auto;
+            padding: 24px 28px;
         }
 
-        textarea {
-            background: var(--editor-bg);
-            color: var(--text-color);
+        .md-body {
+            max-width: 720px;
+            margin: 0 auto;
+            color: var(--text);
+            line-height: 1.7;
         }
 
-        #preview {
-            background: var(--preview-bg);
-            overflow-y: auto;
-            padding: 20px;
-            border-left: 1px solid #ccc;
+        .md-body h1, .md-body h2, .md-body h3 {
+            margin: 1.2em 0 0.5em;
+            font-weight: 600;
+            color: var(--text);
         }
-
-        #resizer {
-            width: 5px;
-            cursor: ew-resize;
-            background: gray;
-            height: 100%;
+        .md-body h1 { font-size: 1.65rem; border-bottom: 1px solid var(--line-light); padding-bottom: 6px; }
+        .md-body h2 { font-size: 1.3rem; }
+        .md-body p { margin-bottom: 1em; color: var(--text-dim); }
+        .md-body ul, .md-body ol { margin: 0 0 1em 20px; color: var(--text-dim); }
+        .md-body code {
+            font-family: var(--font-mono);
+            background: var(--bg);
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            color: var(--accent);
         }
-
-        .settings-panel {
-            display: none;
-            position: fixed;
-            top: 50px;
-            right: 10px;
-            background: var(--preview-bg);
-            padding: 10px;
-            border-radius: 5px;
-            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2);
+        .md-body pre {
+            background: var(--bg);
+            border: 1px solid var(--line-light);
+            border-radius: 6px;
+            padding: 12px;
+            overflow-x: auto;
+            margin-bottom: 1em;
         }
-
-        .settings-panel label {
-            display: block;
-            margin: 5px 0;
+        .md-body pre code { background: none; padding: 0; color: var(--text); }
+        .md-body blockquote {
+            border-left: 3px solid var(--accent);
+            padding-left: 12px;
+            color: var(--text-muted);
+            margin-bottom: 1em;
         }
-
-        footer {
-            text-align: center;
-            padding: 5px;
-            background: var(--editor-bg);
+        .md-body table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1em;
         }
+        .md-body th, .md-body td {
+            border: 1px solid var(--line-light);
+            padding: 6px 10px;
+            text-align: left;
+        }
+        .md-body a { color: var(--accent); }
 
-        @media (max-width: 768px) {
-            .editor-container {
-                flex-direction: column;
-            }
-            textarea, #preview {
-                width: 100%;
-                height: 50%;
-            }
-            #resizer {
-                width: 100%;
-                height: 5px;
-                cursor: ns-resize;
-            }
+        .mobile-only { display: none; }
+
+        @media (max-width: 860px) {
+            .mobile-only { display: inline-flex; }
+            .workspace { grid-template-columns: 1fr; }
+            .editor-pane { border-right: none; }
+            .preview-pane { display: none; }
+            .app.mobile-preview .editor-pane { display: none; }
+            .app.mobile-preview .preview-pane { display: block; }
         }
     </style>
 </head>
 <body>
+    <div class="app" id="app">
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-mark">&gt;</span>
+                <span>markdown.studio</span>
+                <span class="brand-credit">by NetAnkur</span>
+            </div>
+            <div class="actions">
+                <button type="button" class="btn mobile-only" id="mobileToggleBtn">Preview</button>
+                <button type="button" class="btn" id="copyHtmlBtn">Copy HTML</button>
+                <button type="button" class="btn btn-primary" id="downloadMdBtn">Save .md</button>
+                <button type="button" class="btn btn-danger" id="clearBtn">Clear</button>
+            </div>
+        </header>
 
-    <div class="toolbar">
-        <button onclick="insertMarkdown('**bold**')"><b>B</b></button>
-        <button onclick="insertMarkdown('_italic_')"><i>I</i></button>
-        <button onclick="insertMarkdown('# Heading')">H</button>
-        <button onclick="insertMarkdown('[Link](https://)')">🔗</button>
-        <button onclick="insertMarkdown('![Image](url)')">🖼</button>
-        <button onclick="downloadMarkdown()">⬇️ MD</button>
-        <button onclick="downloadHTML()">⬇️ HTML</button>
-        <button onclick="downloadPDF()">📄 PDF</button>
-        <button id="themeToggle">🌙</button>
-        <button onclick="toggleSettings()">⚙️</button>
+        <div class="format-bar">
+            <div class="format-group">
+                <button type="button" class="fmt-btn" onclick="wrapText('**', '**')">B</button>
+                <button type="button" class="fmt-btn" onclick="wrapText('*', '*')">I</button>
+                <button type="button" class="fmt-btn" onclick="wrapText('# ', '')">H1</button>
+                <button type="button" class="fmt-btn" onclick="wrapText('## ', '')">H2</button>
+                <button type="button" class="fmt-btn" onclick="wrapText('`', '`')">Code</button>
+                <button type="button" class="fmt-btn" onclick="wrapText('> ', '')">Quote</button>
+                <button type="button" class="fmt-btn" onclick="wrapText('- ', '')">List</button>
+                <button type="button" class="fmt-btn" onclick="wrapText('[', '](https://)')">Link</button>
+            </div>
+            <div class="stats" id="statsText">0 words · 0 chars</div>
+        </div>
+
+        <div class="workspace">
+            <div class="editor-pane">
+                <textarea id="mdInput" placeholder="Write Markdown here..."></textarea>
+            </div>
+            <div class="preview-pane">
+                <article class="md-body" id="mdPreview"></article>
+            </div>
+        </div>
     </div>
 
-    <div class="settings-panel" id="settingsPanel">
-        <label>Font Size: <input type="number" id="fontSize" value="16" min="10" max="30" onchange="updateSettings()"></label>
-        <label>Line Height: <input type="number" id="lineHeight" value="1.5" step="0.1" min="1" max="3" onchange="updateSettings()"></label>
-    </div>
-
-    <div class="editor-container">
-        <textarea id="markdown"></textarea>
-        <div id="resizer"></div>
-        <div id="preview"></div>
-    </div>
-
-    <footer>
-        <span id="stats">Words: 0 | Characters: 0 | Lines: 0</span>
-    </footer>
-
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            const editor = document.getElementById("markdown");
-            const preview = document.getElementById("preview");
+        const STORAGE_KEY = 'netankur_markdown_v2';
+        const mdInput = document.getElementById('mdInput');
+        const mdPreview = document.getElementById('mdPreview');
+        const statsText = document.getElementById('statsText');
 
-            editor.value = localStorage.getItem("markdown") || "";
-            updatePreview();
+        const defaultMd = `# Markdown Studio\n\nWrite **Markdown** on the left and see the live preview on the right.\n\n- Privacy-first & auto-saved locally\n- Quick formatting toolbar\n- Instant \`.md\` download or HTML copy\n\n> Built by NetAnkur`;
 
-            editor.addEventListener("input", () => {
-                localStorage.setItem("markdown", editor.value);
-                updatePreview();
-                updateStats();
-            });
+        function render() {
+            const val = mdInput.value;
+            localStorage.setItem(STORAGE_KEY, val);
+            mdPreview.innerHTML = marked.parse(val);
+            const words = val.trim() ? val.trim().split(/\s+/).length : 0;
+            statsText.textContent = `${words} ${words === 1 ? 'word' : 'words'} · ${val.length} chars`;
+        }
 
-            document.getElementById("themeToggle").addEventListener("click", () => {
-                document.body.classList.toggle("dark-mode");
-            });
+        window.wrapText = (before, after) => {
+            const start = mdInput.selectionStart;
+            const end = mdInput.selectionEnd;
+            const selected = mdInput.value.slice(start, end);
+            const replacement = before + (selected || 'text') + after;
+            mdInput.setRangeText(replacement, start, end, 'select');
+            mdInput.focus();
+            render();
+        };
 
-            const resizer = document.getElementById("resizer");
-            resizer.addEventListener("mousedown", (e) => {
-                document.addEventListener("mousemove", resize);
-                document.addEventListener("mouseup", stopResize);
-            });
+        mdInput.addEventListener('input', render);
 
-            function resize(e) {
-                let percentage = (e.clientX / window.innerWidth) * 100;
-                document.getElementById("markdown").style.width = percentage + "%";
-                document.getElementById("preview").style.width = (100 - percentage) + "%";
+        document.getElementById('copyHtmlBtn').addEventListener('click', async (e) => {
+            const html = mdPreview.innerHTML;
+            try {
+                await navigator.clipboard.writeText(html);
+            } catch (err) {
+                const ta = document.createElement('textarea');
+                ta.value = html;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
             }
+            e.target.textContent = 'Copied';
+            setTimeout(() => { e.target.textContent = 'Copy HTML'; }, 1200);
+        });
 
-            function stopResize() {
-                document.removeEventListener("mousemove", resize);
-                document.removeEventListener("mouseup", stopResize);
+        document.getElementById('downloadMdBtn').addEventListener('click', () => {
+            const blob = new Blob([mdInput.value], { type: 'text/markdown' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'document.md';
+            a.click();
+        });
+
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            if (confirm('Clear markdown content?')) {
+                mdInput.value = '';
+                render();
             }
         });
 
-        function updatePreview() {
-            let markdownText = document.getElementById("markdown").value;
-            document.getElementById("preview").innerHTML = marked.parse(markdownText);
-            document.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block));
-        }
+        const appEl = document.getElementById('app');
+        const mobileToggleBtn = document.getElementById('mobileToggleBtn');
+        mobileToggleBtn.addEventListener('click', () => {
+            const isPreview = appEl.classList.toggle('mobile-preview');
+            mobileToggleBtn.textContent = isPreview ? 'Editor' : 'Preview';
+        });
 
-        function updateStats() {
-            let text = document.getElementById("markdown").value;
-            let words = text.match(/\b\w+\b/g)?.length || 0;
-            let chars = text.length;
-            let lines = text.split(/\n/).length;
-            document.getElementById("stats").textContent = `Words: ${words} | Characters: ${chars} | Lines: ${lines}`;
-        }
-
-        function updateSettings() {
-            let fontSize = document.getElementById("fontSize").value + "px";
-            let lineHeight = document.getElementById("lineHeight").value;
-            document.getElementById("markdown").style.fontSize = fontSize;
-            document.getElementById("markdown").style.lineHeight = lineHeight;
-        }
-
-        function insertMarkdown(text) {
-            let editor = document.getElementById("markdown");
-            let start = editor.selectionStart;
-            editor.value = editor.value.substring(0, start) + text + editor.value.substring(start);
-            editor.dispatchEvent(new Event("input"));
-        }
-
-        function downloadMarkdown() { saveFile("document.md", "text/markdown"); }
-        function downloadHTML() { saveFile("document.html", "text/html"); }
-        function downloadPDF() { html2pdf().from(document.getElementById("preview")).save("document.pdf"); }
-        function saveFile(filename, type) { let blob = new Blob([document.getElementById("markdown").value], { type }); let a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename; a.click(); }
-        function toggleSettings() { let panel = document.getElementById("settingsPanel"); panel.style.display = panel.style.display === "block" ? "none" : "block"; }
+        const saved = localStorage.getItem(STORAGE_KEY);
+        mdInput.value = saved !== null ? saved : defaultMd;
+        render();
     </script>
-
 </body>
 </html>

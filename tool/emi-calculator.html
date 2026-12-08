@@ -3,431 +3,458 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EMI Calculator</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#4f46e5',
-                        secondary: '#10b981',
-                        dark: '#1e293b',
-                        light: '#f8fafc'
-                    }
-                }
-            }
-        }
-    </script>
+    <meta name="description" content="Privacy-first EMI & Loan Calculator. Calculate monthly EMI, total interest, principal-to-interest ratio, and yearly amortization schedule." />
+    <meta name="author" content="NetAnkur" />
+    <meta name="keywords" content="emi calculator, loan calculator, home loan emi, amortization schedule, NetAnkur">
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://netankur.github.io/tool/emi-calculator.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://netankur.github.io/tool/emi-calculator.html" />
+    <meta property="og:title" content="EMI Calculator — NetAnkur" />
+    <meta property="og:description" content="Privacy-first EMI & Loan Calculator. Calculate monthly EMI, total interest, principal-to-interest ratio, and yearly amortization schedule." />
+    <meta property="og:image" content="https://netankur.github.io/assets/img/og-image.jpg" />
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://netankur.github.io/tool/emi-calculator.html" />
+    <meta property="twitter:title" content="EMI Calculator — NetAnkur" />
+    <meta property="twitter:description" content="Privacy-first EMI & Loan Calculator. Calculate monthly EMI, total interest, principal-to-interest ratio, and yearly amortization schedule." />
+    <meta property="twitter:image" content="https://netankur.github.io/assets/img/og-image.jpg" />
+    <link rel="icon" type="image/x-icon" href="../home/assets/img/favicon.ico" />
+    <title>EMI Calculator — NetAnkur</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
-        .range-slider::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            width: 20px;
-            height: 20px;
-            background: #4f46e5;
-            border-radius: 50%;
-            cursor: pointer;
-            box-shadow: 0 0 8px rgba(0, 0, 0, 0.3);
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
-        
-        .chart-container {
-            position: relative;
-            height: 300px;
-            width: 100%;
+
+        :root {
+            --bg: #141415;
+            --surface: #19191b;
+            --surface-raised: #232325;
+            --text: #ededed;
+            --text-dim: #a1a1a6;
+            --text-muted: #85858b;
+            --line: rgba(237, 237, 237, 0.14);
+            --line-light: rgba(237, 237, 237, 0.08);
+            --accent: #f59e0b;
+            --positive: #4cc38a;
+            --font-ui: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+            --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
         }
-        
-        .tooltip {
-            position: absolute;
-            padding: 8px 12px;
-            background: rgba(0, 0, 0, 0.8);
-            color: white;
-            border-radius: 4px;
-            pointer-events: none;
+
+        html, body {
+            font-family: var(--font-ui);
             font-size: 14px;
-            opacity: 0;
-            transition: opacity 0.3s;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
         }
-        
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
+
+        @keyframes panelIn {
+            from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        
-        .result-card {
-            animation: fadeIn 0.5s ease-out forwards;
+
+        .workbench {
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 24px 16px 48px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            animation: panelIn 0.35s var(--ease-out) both;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--line-light);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .brand-mark { color: var(--accent); font-weight: 600; }
+        .brand-credit { font-size: 0.78rem; color: var(--text-muted); font-weight: 400; }
+
+        .grid-main {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 860px) {
+            .grid-main {
+                grid-template-columns: 380px 1fr;
+                align-items: start;
+            }
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--line-light);
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .field-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+            color: var(--text-dim);
+        }
+
+        .input {
+            width: 130px;
+            height: 32px;
+            padding: 0 10px;
+            background: var(--bg);
+            border: 1px solid var(--line-light);
+            border-radius: 6px;
+            color: var(--text);
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-size: 0.85rem;
+            text-align: right;
+            outline: none;
+        }
+
+        .input:focus {
+            border-color: var(--accent);
+            background: var(--surface-raised);
+        }
+
+        .slider {
+            width: 100%;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .emi-hero {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .emi-val {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-size: 2.25rem;
+            font-weight: 500;
+            color: var(--accent);
+            line-height: 1.1;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        @media (max-width: 560px) {
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .summary-box {
+            background: var(--bg);
+            border: 1px solid var(--line-light);
+            border-radius: 6px;
+            padding: 10px 12px;
+        }
+
+        .summary-label {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+        }
+
+        .summary-val {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-size: 0.92rem;
+            color: var(--text);
+        }
+
+        .table-wrap {
+            max-height: 280px;
+            overflow-y: auto;
+            border: 1px solid var(--line-light);
+            border-radius: 6px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-size: 0.8rem;
+        }
+
+        th, td {
+            padding: 8px 10px;
+            text-align: right;
+            border-bottom: 1px solid var(--line-light);
+        }
+
+        th:first-child, td:first-child { text-align: left; }
+        th {
+            background: var(--bg);
+            color: var(--text-muted);
+            font-weight: 500;
+            position: sticky;
+            top: 0;
         }
     </style>
 </head>
-<body class="bg-gray-50 min-h-screen">
-    <div class="container mx-auto px-4 py-8 max-w-6xl">
-        <div class="text-center mb-12">
-            <h1 class="text-4xl font-bold text-dark mb-2">EMI Calculator</h1>
-            <p class="text-gray-600 max-w-2xl mx-auto">Calculate your monthly payments, total interest, and visualize your loan amortization</p>
-        </div>
-        
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <!-- Input Section -->
-            <div class="bg-white rounded-xl shadow-lg p-6 lg:col-span-2">
-                <div class="flex items-center mb-6">
-                    <div class="bg-primary/10 p-3 rounded-lg mr-4">
-                        <i class="fas fa-calculator text-primary text-xl"></i>
-                    </div>
-                    <h2 class="text-xl font-semibold text-dark">Loan Details</h2>
-                </div>
-                
-                <div class="space-y-6">
-                    <!-- Loan Amount -->
-                    <div>
-                        <div class="flex justify-between mb-2">
-                            <label for="loanAmount" class="font-medium text-gray-700">Loan Amount (₹)</label>
-                            <span id="loanAmountValue" class="font-medium text-primary">10,00,000</span>
-                        </div>
-                        <input type="range" id="loanAmount" min="1" max="5000000" step="1" value="1000000" class="w-full range-slider h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
-                        <div class="flex justify-between text-xs text-gray-500 mt-1">
-                            <span>1</span>
-                            <span>50L</span>
-                        </div>
-                    </div>
-                    
-                    <!-- Interest Rate -->
-                    <div>
-                        <div class="flex justify-between mb-2">
-                            <label for="interestRate" class="font-medium text-gray-700">Interest Rate (%)</label>
-                            <span id="interestRateValue" class="font-medium text-primary">8.5</span>
-                        </div>
-                        <input type="range" id="interestRate" min="1" max="30" step="0.1" value="8.5" class="w-full range-slider h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
-                        <div class="flex justify-between text-xs text-gray-500 mt-1">
-                            <span>1%</span>
-                            <span>30%</span>
-                        </div>
-                    </div>
-                    
-                    <!-- Loan Tenure -->
-                    <div>
-                        <div class="flex justify-between mb-2">
-                            <label for="loanTenure" class="font-medium text-gray-700">Loan Tenure (Years)</label>
-                            <span id="loanTenureValue" class="font-medium text-primary">10</span>
-                        </div>
-                        <input type="range" id="loanTenure" min="1" max="30" step="1" value="10" class="w-full range-slider h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
-                        <div class="flex justify-between text-xs text-gray-500 mt-1">
-                            <span>1 Year</span>
-                            <span>30 Years</span>
-                        </div>
-                    </div>
-                    
-                    <!-- Advanced Options -->
-                    <div class="pt-4 border-t border-gray-200">
-                        <button id="toggleAdvanced" class="flex items-center text-primary font-medium">
-                            <i class="fas fa-cog mr-2"></i> Advanced Options
-                            <i id="advancedArrow" class="fas fa-chevron-down ml-2 text-sm transition-transform"></i>
-                        </button>
-                        
-                        <div id="advancedOptions" class="mt-4 space-y-4 hidden">
-                            <div>
-                                <label class="flex items-center">
-                                    <input type="checkbox" id="preEMI" class="rounded text-primary border-gray-300">
-                                    <span class="ml-2 text-gray-700">Pre-EMI Period (Months)</span>
-                                </label>
-                                <input type="number" id="preEMIMonths" min="0" max="36" value="0" disabled class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
-                            </div>
-                            
-                            <div>
-                                <label class="flex items-center">
-                                    <input type="checkbox" id="includeFees" class="rounded text-primary border-gray-300">
-                                    <span class="ml-2 text-gray-700">Include Processing Fees</span>
-                                </label>
-                                <div class="grid grid-cols-2 gap-4 mt-2">
-                                    <div>
-                                        <label for="processingFeePercent" class="block text-sm text-gray-600 mb-1">Percentage (%)</label>
-                                        <input type="number" id="processingFeePercent" min="0" max="10" step="0.1" value="1" disabled class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
-                                    </div>
-                                    <div>
-                                        <label for="processingFeeFixed" class="block text-sm text-gray-600 mb-1">Fixed Amount (₹)</label>
-                                        <input type="number" id="processingFeeFixed" min="0" value="0" disabled class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <button id="calculateBtn" class="w-full bg-primary hover:bg-primary/90 text-white font-medium py-3 px-4 rounded-lg transition duration-200 flex items-center justify-center">
-                        <i class="fas fa-calculator mr-2"></i> Calculate EMI
-                    </button>
-                </div>
+<body>
+    <div class="workbench">
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-mark">&gt;</span>
+                <span>emi.calculator</span>
+                <span class="brand-credit">by NetAnkur</span>
             </div>
-            
-            <!-- Result Section -->
-            <div class="bg-white rounded-xl shadow-lg p-6">
-                <div class="flex items-center mb-6">
-                    <div class="bg-secondary/10 p-3 rounded-lg mr-4">
-                        <i class="fas fa-chart-pie text-secondary text-xl"></i>
+        </header>
+
+        <div class="grid-main">
+            <aside class="panel">
+                <div class="field">
+                    <div class="field-head">
+                        <label for="interestType">Interest Type</label>
+                        <select id="interestType" class="input" style="text-align: left;">
+                            <option value="reducing" selected>Reducing Balance</option>
+                            <option value="flat">Flat Rate</option>
+                        </select>
                     </div>
-                    <h2 class="text-xl font-semibold text-dark">Payment Summary</h2>
                 </div>
-                
-                <div id="resultContainer" class="hidden">
-                    <div class="result-card bg-gray-50 rounded-lg p-5 mb-6">
-                        <div class="text-center mb-4">
-                            <p class="text-gray-600">Your Monthly Payment</p>
-                            <h3 id="emiAmount" class="text-3xl font-bold text-dark">₹12,398</h3>
-                        </div>
-                        
-                        <div class="grid grid-cols-2 gap-4 text-sm">
-                            <div class="bg-white p-3 rounded-lg">
-                                <p class="text-gray-500">Total Interest</p>
-                                <p id="totalInterest" class="font-medium">₹4,87,760</p>
-                            </div>
-                            <div class="bg-white p-3 rounded-lg">
-                                <p class="text-gray-500">Total Payment</p>
-                                <p id="totalPayment" class="font-medium">₹14,87,760</p>
-                            </div>
-                        </div>
+
+                <div class="field">
+                    <div class="field-head">
+                        <label for="currency">Currency</label>
+                        <select id="currency" class="input" style="text-align: left;">
+                            <option value="₹" selected>INR (₹)</option>
+                            <option value="$">USD ($)</option>
+                            <option value="€">EUR (€)</option>
+                            <option value="£">GBP (£)</option>
+                        </select>
                     </div>
-                    
-                    <div class="mb-6">
-                        <h4 class="font-medium text-dark mb-3">Payment Breakup</h4>
-                        <div class="chart-container">
-                            <canvas id="paymentChart"></canvas>
-                            <div class="tooltip" id="chartTooltip"></div>
-                        </div>
+                </div>
+
+                <div class="field">
+                    <div class="field-head">
+                        <label for="amountNum">Loan Amount</label>
+                        <input type="number" id="amountNum" class="input" value="1000000" min="10000" step="10000">
                     </div>
-                    
+                    <input type="range" id="amountRange" class="slider" min="50000" max="10000000" step="50000" value="1000000">
+                </div>
+
+                <div class="field">
+                    <div class="field-head">
+                        <label for="rateNum">Interest Rate (% p.a.)</label>
+                        <input type="number" id="rateNum" class="input" value="8.5" min="1" max="30" step="0.1">
+                    </div>
+                    <input type="range" id="rateRange" class="slider" min="1" max="24" step="0.1" value="8.5">
+                </div>
+
+                <div class="field">
+                    <div class="field-head">
+                        <label for="tenureNum">Tenure (Years)</label>
+                        <input type="number" id="tenureNum" class="input" value="10" min="1" max="30" step="1">
+                    </div>
+                    <input type="range" id="tenureRange" class="slider" min="1" max="30" step="1" value="10">
+                </div>
+            </aside>
+
+            <section class="panel">
+                <div class="emi-hero">
                     <div>
-                        <h4 class="font-medium text-dark mb-3">Amortization Schedule</h4>
-                        <div class="overflow-x-auto">
-                            <table class="min-w-full bg-white rounded-lg overflow-hidden">
-                                <thead>
-                                    <tr class="bg-gray-100 text-gray-600 text-left text-sm">
-                                        <th class="py-2 px-3">Year</th>
-                                        <th class="py-2 px-3">Principal</th>
-                                        <th class="py-2 px-3">Interest</th>
-                                        <th class="py-2 px-3">Balance</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="amortizationTable" class="text-sm divide-y divide-gray-200">
-                                    <!-- Filled by JavaScript -->
-                                </tbody>
-                            </table>
-                        </div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px;">Monthly EMI</div>
+                        <div class="emi-val" id="emiVal">₹0</div>
+                    </div>
+                    <div id="donutChart" style="width: 110px; height: 110px;"></div>
+                </div>
+
+                <div class="summary-grid">
+                    <div class="summary-box">
+                        <div class="summary-label">Principal</div>
+                        <div class="summary-val" id="principalVal">₹0</div>
+                    </div>
+                    <div class="summary-box">
+                        <div class="summary-label">Total Interest</div>
+                        <div class="summary-val" id="interestVal">₹0</div>
+                    </div>
+                    <div class="summary-box">
+                        <div class="summary-label">Total Payment</div>
+                        <div class="summary-val" id="totalVal">₹0</div>
                     </div>
                 </div>
-                
-                <div id="placeholder" class="text-center py-12">
-                    <div class="bg-gray-100 p-6 rounded-full inline-block mb-4">
-                        <i class="fas fa-calculator text-gray-400 text-3xl"></i>
-                    </div>
-                    <h4 class="text-gray-500 font-medium">Enter loan details to calculate EMI</h4>
-                    <p class="text-gray-400 text-sm mt-1">Adjust the sliders and click "Calculate EMI"</p>
+
+                <div style="font-size: 0.82rem; font-weight: 500; color: var(--text-dim);">Yearly Principal vs. Interest</div>
+                <div id="yearlyBarChart" style="width: 100%; height: 130px; background: var(--bg); border: 1px solid var(--line-light); border-radius: 6px; padding: 10px;"></div>
+
+                <div style="font-size: 0.82rem; font-weight: 500; color: var(--text-dim);">Yearly Amortization</div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Year</th>
+                                <th>Principal</th>
+                                <th>Interest</th>
+                                <th>Balance</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scheduleBody"></tbody>
+                    </table>
                 </div>
-            </div>
+            </section>
         </div>
     </div>
-    
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
     <script>
-        // DOM Elements
-        const loanAmountInput = document.getElementById('loanAmount');
-        const interestRateInput = document.getElementById('interestRate');
-        const loanTenureInput = document.getElementById('loanTenure');
-        const loanAmountValue = document.getElementById('loanAmountValue');
-        const interestRateValue = document.getElementById('interestRateValue');
-        const loanTenureValue = document.getElementById('loanTenureValue');
-        const calculateBtn = document.getElementById('calculateBtn');
-        const toggleAdvanced = document.getElementById('toggleAdvanced');
-        const advancedOptions = document.getElementById('advancedOptions');
-        const advancedArrow = document.getElementById('advancedArrow');
-        const preEMICheckbox = document.getElementById('preEMI');
-        const preEMIMonths = document.getElementById('preEMIMonths');
-        const includeFeesCheckbox = document.getElementById('includeFees');
-        const processingFeePercent = document.getElementById('processingFeePercent');
-        const processingFeeFixed = document.getElementById('processingFeeFixed');
-        const resultContainer = document.getElementById('resultContainer');
-        const placeholder = document.getElementById('placeholder');
-        const emiAmount = document.getElementById('emiAmount');
-        const totalInterest = document.getElementById('totalInterest');
-        const totalPayment = document.getElementById('totalPayment');
-        const amortizationTable = document.getElementById('amortizationTable');
-        
-        // Initialize Chart
-        let paymentChart;
-        
-        // Format currency
-        const formatCurrency = (amount) => {
-            return new Intl.NumberFormat('en-IN', { 
-                style: 'currency', 
-                currency: 'INR',
-                maximumFractionDigits: 0
-            }).format(amount).replace('₹', '₹');
-        };
-        
-        // Update slider values
-        loanAmountInput.addEventListener('input', () => {
-            loanAmountValue.textContent = formatCurrency(parseInt(loanAmountInput.value));
-        });
-        
-        interestRateInput.addEventListener('input', () => {
-            interestRateValue.textContent = parseFloat(interestRateInput.value).toFixed(1);
-        });
-        
-        loanTenureInput.addEventListener('input', () => {
-            loanTenureValue.textContent = loanTenureInput.value;
-        });
-        
-        // Toggle advanced options
-        toggleAdvanced.addEventListener('click', () => {
-            advancedOptions.classList.toggle('hidden');
-            advancedArrow.classList.toggle('rotate-180');
-        });
-        
-        // Enable/disable pre-EMI months input
-        preEMICheckbox.addEventListener('change', () => {
-            preEMIMonths.disabled = !preEMICheckbox.checked;
-        });
-        
-        // Enable/disable processing fee inputs
-        includeFeesCheckbox.addEventListener('change', () => {
-            processingFeePercent.disabled = !includeFeesCheckbox.checked;
-            processingFeeFixed.disabled = !includeFeesCheckbox.checked;
-        });
-        
-        // Calculate EMI
-        calculateBtn.addEventListener('click', calculateEMI);
-        
-        function calculateEMI() {
-            // Get input values
-            const principal = parseFloat(loanAmountInput.value);
-            const rate = parseFloat(interestRateInput.value) / 100 / 12; // Monthly interest rate
-            const months = parseFloat(loanTenureInput.value) * 12; // Total months
-            
-            // Calculate EMI using the formula: P * r * (1+r)^n / ((1+r)^n - 1)
-            const emi = principal * rate * Math.pow(1 + rate, months) / (Math.pow(1 + rate, months) - 1);
-            
-            // Calculate total payment and interest
-            const totalPaymentAmount = emi * months;
-            const totalInterestAmount = totalPaymentAmount - principal;
-            
-            // Update result display
-            emiAmount.textContent = formatCurrency(emi);
-            totalInterest.textContent = formatCurrency(totalInterestAmount);
-            totalPayment.textContent = formatCurrency(totalPaymentAmount);
-            
-            // Generate amortization schedule
-            generateAmortizationSchedule(principal, rate, months, emi);
-            
-            // Create payment chart
-            createPaymentChart(principal, totalInterestAmount);
-            
-            // Show results
-            placeholder.classList.add('hidden');
-            resultContainer.classList.remove('hidden');
+        const amountNum = document.getElementById('amountNum');
+        const amountRange = document.getElementById('amountRange');
+        const rateNum = document.getElementById('rateNum');
+        const rateRange = document.getElementById('rateRange');
+        const tenureNum = document.getElementById('tenureNum');
+        const tenureRange = document.getElementById('tenureRange');
+
+        const interestTypeEl = document.getElementById('interestType');
+        const currencyEl = document.getElementById('currency');
+
+        function fmt(n) {
+            const sym = currencyEl.value || '₹';
+            const locale = sym === '₹' ? 'en-IN' : 'en-US';
+            return sym + Math.round(n).toLocaleString(locale);
         }
-        
-        function generateAmortizationSchedule(principal, monthlyRate, months, emi) {
-            let balance = principal;
-            let year = 1;
-            let yearlyPrincipal = 0;
-            let yearlyInterest = 0;
-            
-            amortizationTable.innerHTML = '';
-            
-            for (let i = 1; i <= months; i++) {
-                const interest = balance * monthlyRate;
-                const principalPayment = emi - interest;
-                
-                yearlyPrincipal += principalPayment;
-                yearlyInterest += interest;
-                balance -= principalPayment;
-                
-                // Add yearly summary
-                if (i % 12 === 0 || i === months) {
-                    const row = document.createElement('tr');
-                    row.innerHTML = `
-                        <td class="py-2 px-3">${year}</td>
-                        <td class="py-2 px-3">${formatCurrency(yearlyPrincipal)}</td>
-                        <td class="py-2 px-3">${formatCurrency(yearlyInterest)}</td>
-                        <td class="py-2 px-3">${formatCurrency(Math.max(0, balance))}</td>
-                    `;
-                    amortizationTable.appendChild(row);
-                    
-                    year++;
-                    yearlyPrincipal = 0;
-                    yearlyInterest = 0;
+
+        function sync(numEl, rangeEl) {
+            numEl.addEventListener('input', () => { rangeEl.value = numEl.value; calculate(); });
+            rangeEl.addEventListener('input', () => { numEl.value = rangeEl.value; calculate(); });
+        }
+
+        sync(amountNum, amountRange);
+        sync(rateNum, rateRange);
+        sync(tenureNum, tenureRange);
+        interestTypeEl.addEventListener('change', calculate);
+        currencyEl.addEventListener('change', calculate);
+
+        function calculate() {
+            const P = parseFloat(amountNum.value) || 0;
+            const annualRate = parseFloat(rateNum.value) || 0;
+            const years = Math.max(1, parseInt(tenureNum.value) || 1);
+            const n = years * 12;
+            const isFlat = interestTypeEl.value === 'flat';
+            const r = annualRate / 12 / 100;
+
+            let emi = 0, totalPay = 0, totalInt = 0;
+            if (isFlat) {
+                totalInt = P * (annualRate / 100) * years;
+                totalPay = P + totalInt;
+                emi = totalPay / n;
+            } else {
+                if (r === 0) {
+                    emi = P / n;
+                } else {
+                    const factor = Math.pow(1 + r, n);
+                    emi = (P * r * factor) / (factor - 1);
                 }
+                totalPay = emi * n;
+                totalInt = totalPay - P;
             }
-        }
-        
-        function createPaymentChart(principal, totalInterest) {
-            const ctx = document.getElementById('paymentChart').getContext('2d');
-            const tooltip = document.getElementById('chartTooltip');
-            
-            if (paymentChart) {
-                paymentChart.destroy();
-            }
-            
-            paymentChart = new Chart(ctx, {
-                type: 'doughnut',
-                data: {
-                    labels: ['Principal', 'Interest'],
-                    datasets: [{
-                        data: [principal, totalInterest],
-                        backgroundColor: ['#4f46e5', '#10b981'],
-                        borderWidth: 0,
-                        hoverOffset: 10
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    cutout: '70%',
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: {
-                                padding: 20,
-                                usePointStyle: true,
-                                pointStyle: 'circle'
-                            }
-                        },
-                        tooltip: {
-                            enabled: false,
-                            external: (context) => {
-                                const { chart, tooltip } = context;
-                                const dataIndex = tooltip.dataPoints?.[0]?.dataIndex;
-                                
-                                if (dataIndex !== undefined) {
-                                    const label = chart.data.labels[dataIndex];
-                                    const value = chart.data.datasets[0].data[dataIndex];
-                                    const percentage = (value / (principal + totalInterest) * 100).toFixed(1);
-                                    
-                                    tooltip.innerHTML = `
-                                        <div class="font-medium">${label}</div>
-                                        <div>${formatCurrency(value)}</div>
-                                        <div class="text-gray-300">${percentage}% of total</div>
-                                    `;
-                                    
-                                    const canvasRect = chart.canvas.getBoundingClientRect();
-                                    tooltip.style.left = canvasRect.left + tooltip.caretX + 'px';
-                                    tooltip.style.top = canvasRect.top + tooltip.caretY + 'px';
-                                    tooltip.style.opacity = 1;
-                                } else {
-                                    tooltip.style.opacity = 0;
-                                }
-                            }
-                        }
-                    },
-                    onHover: (event, chartElement) => {
-                        const canvas = document.getElementById('paymentChart');
-                        canvas.style.cursor = chartElement[0] ? 'pointer' : 'default';
+
+            document.getElementById('emiVal').textContent = fmt(emi);
+            document.getElementById('principalVal').textContent = fmt(P);
+            document.getElementById('interestVal').textContent = fmt(totalInt);
+            document.getElementById('totalVal').textContent = fmt(totalPay);
+
+            // SVG Donut
+            const pPct = totalPay > 0 ? (P / totalPay) : 1;
+            const c = 2 * Math.PI * 40;
+            const pDash = c * pPct;
+            document.getElementById('donutChart').innerHTML = `
+                <svg viewBox="0 0 100 100" width="110" height="110">
+                    <circle cx="50" cy="50" r="40" fill="none" stroke="#f59e0b" stroke-width="12"/>
+                    <circle cx="50" cy="50" r="40" fill="none" stroke="#4cc38a" stroke-width="12" stroke-dasharray="${pDash.toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)"/>
+                </svg>
+            `;
+
+            // Yearly Amortization & Stacked Bar Data
+            const tbody = document.getElementById('scheduleBody');
+            tbody.innerHTML = '';
+            const yearlyData = [];
+            let bal = P;
+            for (let y = 1; y <= years; y++) {
+                let yPrin = 0, yInt = 0;
+                if (isFlat) {
+                    yPrin = P / years;
+                    yInt = totalInt / years;
+                    bal = Math.max(0, bal - yPrin);
+                } else {
+                    for (let m = 0; m < 12; m++) {
+                        const mInt = bal * r;
+                        const mPrin = emi - mInt;
+                        yInt += mInt;
+                        yPrin += mPrin;
+                        bal = Math.max(0, bal - mPrin);
                     }
                 }
+                yearlyData.push({ y, yPrin, yInt });
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${y}</td><td>${fmt(yPrin)}</td><td>${fmt(yInt)}</td><td>${fmt(bal)}</td>`;
+                tbody.appendChild(tr);
+            }
+
+            // Render Yearly Stacked Bar Chart
+            const barEl = document.getElementById('yearlyBarChart');
+            const w = 520, h = 110, padB = 18;
+            const plotH = h - padB;
+            const maxY = Math.max(1, ...yearlyData.map(d => d.yPrin + d.yInt));
+            const step = w / yearlyData.length;
+            const barW = Math.min(22, step * 0.65);
+            let barsSvg = `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="width:100%;height:100%;display:block;">`;
+            yearlyData.forEach((d, i) => {
+                const pH = (d.yPrin / maxY) * plotH;
+                const iH = (d.yInt / maxY) * plotH;
+                const x = i * step + (step - barW) / 2;
+                barsSvg += `<rect x="${x.toFixed(1)}" y="${(plotH - pH).toFixed(1)}" width="${barW.toFixed(1)}" height="${pH.toFixed(1)}" fill="#4cc38a"/>`;
+                barsSvg += `<rect x="${x.toFixed(1)}" y="${(plotH - pH - iH).toFixed(1)}" width="${barW.toFixed(1)}" height="${iH.toFixed(1)}" fill="#f59e0b"/>`;
+                if (yearlyData.length <= 15 || i % 2 === 0) {
+                    barsSvg += `<text x="${(x + barW / 2).toFixed(1)}" y="${h - 4}" fill="#85858b" font-family="IBM Plex Mono, monospace" font-size="9" text-anchor="middle">${d.y}</text>`;
+                }
             });
-            
-            // Hide tooltip when mouse leaves chart
-            document.getElementById('paymentChart').addEventListener('mouseleave', () => {
-                tooltip.style.opacity = 0;
-            });
+            barsSvg += '</svg>';
+            barEl.innerHTML = barsSvg;
         }
+
+        calculate();
     </script>
 </body>
 </html>

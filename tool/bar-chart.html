@@ -3,260 +3,538 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bar Chart Generator</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <meta name="description" content="Privacy-first Bar & Line Chart Maker. Build clean vertical, horizontal, and line charts with custom colors and instant SVG/PNG export." />
+    <meta name="author" content="NetAnkur" />
+    <meta name="keywords" content="bar chart maker, chart generator, svg chart, png chart, NetAnkur">
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://netankur.github.io/tool/bar-chart.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://netankur.github.io/tool/bar-chart.html" />
+    <meta property="og:title" content="Chart Studio — NetAnkur" />
+    <meta property="og:description" content="Privacy-first Bar & Line Chart Maker. Build clean vertical, horizontal, and line charts with custom colors and instant SVG/PNG export." />
+    <meta property="og:image" content="https://netankur.github.io/assets/img/og-image.jpg" />
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://netankur.github.io/tool/bar-chart.html" />
+    <meta property="twitter:title" content="Chart Studio — NetAnkur" />
+    <meta property="twitter:description" content="Privacy-first Bar & Line Chart Maker. Build clean vertical, horizontal, and line charts with custom colors and instant SVG/PNG export." />
+    <meta property="twitter:image" content="https://netankur.github.io/assets/img/og-image.jpg" />
+    <link rel="icon" type="image/x-icon" href="../home/assets/img/favicon.ico" />
+    <title>Chart Studio — NetAnkur</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
-        /* 🌟 Root Variables */
-        :root {
-            --bg-color: #f0f2f5;
-            --text-color: #222;
-            --card-bg: rgba(255, 255, 255, 0.8);
-            --shadow: 0px 10px 30px rgba(0, 0, 0, 0.1);
-            --button-color: #007bff;
-            --button-hover: #0056b3;
-            --border-radius: 12px;
-        }
-
-        .dark-theme {
-            --bg-color: #181818;
-            --text-color: #f0f0f0;
-            --card-bg: rgba(40, 40, 40, 0.85);
-        }
-
-        * {
-            box-sizing: border-box;
+        *, *::before, *::after {
             margin: 0;
             padding: 0;
+            box-sizing: border-box;
         }
 
-        body {
-            font-family: 'Poppins', sans-serif;
-            background: var(--bg-color);
-            color: var(--text-color);
-            display: flex;
-            justify-content: center;
-            align-items: center;
+        :root {
+            --bg: #141415;
+            --surface: #19191b;
+            --surface-raised: #232325;
+            --text: #ededed;
+            --text-dim: #a1a1a6;
+            --text-muted: #85858b;
+            --line: rgba(237, 237, 237, 0.14);
+            --line-light: rgba(237, 237, 237, 0.08);
+            --accent: #f59e0b;
+            --accent-ink: #141415;
+            --danger: #e5484d;
+            --font-ui: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+            --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        html, body {
+            font-family: var(--font-ui);
+            font-size: 14px;
+            background: var(--bg);
+            color: var(--text);
             min-height: 100vh;
-            transition: background 0.3s ease;
-            padding: 20px;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
         }
 
-        /* 🌟 Layout */
-        .container {
+        @keyframes panelIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .workbench {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 24px 16px 48px;
             display: flex;
+            flex-direction: column;
             gap: 20px;
-            max-width: 1200px;
+            animation: panelIn 0.35s var(--ease-out) both;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--line-light);
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .brand-mark { color: var(--accent); font-weight: 600; }
+        .brand-credit { font-size: 0.78rem; color: var(--text-muted); font-weight: 400; }
+
+        .grid-main {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 880px) {
+            .grid-main {
+                grid-template-columns: 360px 1fr;
+                align-items: start;
+            }
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--line-light);
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--line-light);
+            gap: 8px;
+        }
+
+        .panel-title {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field.full { grid-column: 1 / -1; }
+
+        .field label {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+
+        .input {
             width: 100%;
-            flex-wrap: wrap;
+            height: 36px;
+            padding: 0 10px;
+            background: var(--bg);
+            border: 1px solid var(--line-light);
+            border-radius: 6px;
+            color: var(--text);
+            font-family: var(--font-ui);
+            font-size: 0.85rem;
+            outline: none;
+            transition: border-color 0.15s var(--ease-out), background-color 0.15s var(--ease-out);
+        }
+
+        .input:focus {
+            border-color: var(--accent);
+            background: var(--surface-raised);
+        }
+
+        .data-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 260px;
+            overflow-y: auto;
+        }
+
+        .data-row {
+            display: grid;
+            grid-template-columns: 1fr 78px 34px auto;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .data-row input[type="number"] {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 34px;
+            padding: 0 12px;
+            border-radius: 6px;
+            border: 1px solid var(--line-light);
+            background: var(--surface-raised);
+            color: var(--text);
+            font-family: var(--font-ui);
+            font-size: 0.82rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.15s var(--ease-out), border-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
+        }
+
+        .btn:hover { background: #2c2c30; border-color: var(--line); }
+
+        .btn-primary {
+            background: var(--text);
+            color: var(--bg);
+            border-color: transparent;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent);
+            color: var(--accent-ink);
+        }
+
+        .btn-sm {
+            height: 28px;
+            padding: 0 8px;
+            font-size: 0.78rem;
+        }
+
+        .btn-danger { color: var(--danger); }
+        .btn-danger:hover {
+            background: rgba(229, 72, 77, 0.12);
+            border-color: rgba(229, 72, 77, 0.3);
+        }
+
+        .chart-stage {
+            background: var(--bg);
+            border: 1px solid var(--line-light);
+            border-radius: 8px;
+            padding: 20px;
+            min-height: 360px;
+            display: flex;
+            align-items: center;
             justify-content: center;
         }
 
-        .sidebar {
-            background: var(--card-bg);
-            padding: 20px;
-            border-radius: var(--border-radius);
-            box-shadow: var(--shadow);
+        .toggle-row {
             display: flex;
-            flex-direction: column;
-            gap: 12px;
-            min-width: 280px;
-            max-width: 350px;
-            width: 100%;
-            backdrop-filter: blur(10px);
+            gap: 14px;
         }
 
-        .chart-container {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
+        .checkbox-label {
+            display: inline-flex;
             align-items: center;
-            max-width: 600px;
-            width: 100%;
-        }
-
-        canvas {
-            width: 100%;
-            height: auto;
-            max-width: 500px;
-        }
-
-        button {
-            padding: 10px;
-            border: none;
-            background: var(--button-color);
-            color: white;
-            font-size: 14px;
+            gap: 6px;
+            font-size: 0.82rem;
+            color: var(--text-dim);
             cursor: pointer;
-            border-radius: 8px;
-            transition: 0.3s;
         }
 
-        button:hover {
-            background: var(--button-hover);
-            transform: scale(1.05);
-        }
-
-        /* 🌟 Horizontal Data Entry */
-        .data-entry {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            width: 100%;
-        }
-
-        .data-entry input {
-            padding: 8px;
-            border-radius: 5px;
-            border: 1px solid #ccc;
-            font-size: 14px;
-        }
-
-        .data-entry input[type="text"] {
-            flex: 2;
-            min-width: 120px;
-        }
-
-        .data-entry input[type="number"] {
-            flex: 1;
-            min-width: 80px;
-        }
-
-        .data-entry input[type="color"] {
-            width: 40px;
-            height: 40px;
-            border: none;
-            padding: 0;
-        }
-
-        .remove {
-            background: #e74c3c;
-            padding: 8px;
-        }
-
-        .remove:hover {
-            background: #c0392b;
-        }
-
-        /* 🌟 Responsive */
-        @media (max-width: 768px) {
-            .container {
-                flex-direction: column;
-                align-items: center;
-            }
-
-            .sidebar {
-                width: 100%;
-                max-width: 400px;
-            }
-
-            .data-entry {
-                flex-wrap: wrap;
-                justify-content: center;
-            }
-
-            .data-entry input {
-                width: 100%;
-                max-width: 150px;
-            }
+        .checkbox-label input {
+            accent-color: var(--accent);
+            cursor: pointer;
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <!-- 🎛 Sidebar Controls -->
-        <aside class="sidebar">
-            <h2>Bar Chart Generator</h2>
-            <button id="themeToggle">🌙 Toggle Theme</button>
-            <div id="dataInputs"></div>
-            <button id="addData">+ Add Data</button>
-            <button id="reset">🔄 Reset</button>
-            <button id="download">📥 Download Chart</button>
-        </aside>
+    <div class="workbench">
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-mark">&gt;</span>
+                <span>chart.studio</span>
+                <span class="brand-credit">by NetAnkur</span>
+            </div>
+            <div style="display: flex; gap: 8px;">
+                <button type="button" class="btn" id="exportSvgBtn">Export SVG</button>
+                <button type="button" class="btn btn-primary" id="exportPngBtn">Export PNG</button>
+            </div>
+        </header>
 
-        <!-- 📊 Chart Area -->
-        <div class="chart-container">
-            <canvas id="barChart"></canvas>
+        <div class="grid-main">
+            <aside class="panel">
+                <div class="panel-head">
+                    <span class="panel-title">Chart Settings</span>
+                </div>
+
+                <div class="controls-grid">
+                    <div class="field full">
+                        <label for="chartTitle">Title</label>
+                        <input type="text" id="chartTitle" class="input" value="Monthly Revenue">
+                    </div>
+                    <div class="field">
+                        <label for="chartType">Type</label>
+                        <select id="chartType" class="input">
+                            <option value="bar" selected>Vertical Bar</option>
+                            <option value="hbar">Horizontal Bar</option>
+                            <option value="line">Line Chart</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="chartTheme">Chart Theme</label>
+                        <select id="chartTheme" class="input">
+                            <option value="light" selected>Light</option>
+                            <option value="dark">Dark</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="accentColor">Default Color</label>
+                        <input type="color" id="accentColor" class="input" value="#f59e0b" style="padding: 3px; cursor: pointer;">
+                    </div>
+                    <div class="field full">
+                        <div class="toggle-row">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="showValues" checked>
+                                <span>Show values</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="showGrid" checked>
+                                <span>Show grid</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-head" style="padding-top: 4px;">
+                    <span class="panel-title">Data</span>
+                    <div style="display: flex; gap: 4px;">
+                        <button type="button" class="btn btn-sm" id="sortDescBtn">Sort &darr;</button>
+                        <button type="button" class="btn btn-sm" id="addRowBtn">+ Add</button>
+                    </div>
+                </div>
+
+                <div class="data-rows" id="dataRows"></div>
+            </aside>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <span class="panel-title">Preview</span>
+                </div>
+                <div class="chart-stage" id="chartStage"></div>
+            </section>
         </div>
     </div>
 
     <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            const ctx = document.getElementById("barChart").getContext("2d");
-            let chartData = [{ label: "Sample", value: 10, color: getRandomColor() }];
+        let data = [
+            { label: 'Jan', value: 42, color: '#f59e0b' },
+            { label: 'Feb', value: 58, color: '#3b82f6' },
+            { label: 'Mar', value: 51, color: '#4cc38a' },
+            { label: 'Apr', value: 76, color: '#e5484d' },
+            { label: 'May', value: 64, color: '#8b5cf6' },
+            { label: 'Jun', value: 89, color: '#f59e0b' }
+        ];
 
-            let barChart = new Chart(ctx, {
-                type: "bar",
-                data: generateChartData(),
-                options: { 
-                    responsive: true,
-                    animation: { duration: 800, easing: "easeOutBounce" },
-                    scales: { y: { beginAtZero: true } },
-                    plugins: { legend: { display: false } }
-                }
-            });
+        const dataRowsEl = document.getElementById('dataRows');
+        const chartStage = document.getElementById('chartStage');
 
-            const dataInputs = document.getElementById("dataInputs");
-            const addDataBtn = document.getElementById("addData");
-            const resetBtn = document.getElementById("reset");
-            const downloadBtn = document.getElementById("download");
-            const themeToggle = document.getElementById("themeToggle");
-
-            function generateChartData() {
-                return {
-                    labels: chartData.map(d => d.label),
-                    datasets: [{
-                        label: "Values",
-                        data: chartData.map(d => d.value),
-                        backgroundColor: chartData.map(d => d.color),
-                        borderColor: "#000",
-                        borderWidth: 1
-                    }]
-                };
-            }
-
-            function updateChart() {
-                chartData = Array.from(document.querySelectorAll(".data-entry")).map(div => ({
-                    label: div.querySelector("input[type='text']").value || "Untitled",
-                    value: parseFloat(div.querySelector("input[type='number']").value) || 0,
-                    color: div.querySelector("input[type='color']").value
-                }));
-
-                barChart.data = generateChartData();
-                barChart.update();
-            }
-
-            function addDataInput(label = "", value = "", color = getRandomColor()) {
-                const div = document.createElement("div");
-                div.classList.add("data-entry");
-                div.innerHTML = `
-                    <input type="text" placeholder="Label" value="${label}">
-                    <input type="number" placeholder="Value" value="${value}">
-                    <input type="color" value="${color}">
-                    <button class="remove">❌</button>
+        function renderRows() {
+            dataRowsEl.innerHTML = '';
+            data.forEach((item, idx) => {
+                const row = document.createElement('div');
+                row.className = 'data-row';
+                row.innerHTML = `
+                    <input type="text" class="input" value="${escapeHtml(item.label)}" placeholder="Label">
+                    <input type="number" class="input" value="${item.value}" step="any" placeholder="Value">
+                    <input type="color" class="input" value="${item.color || '#f59e0b'}" style="padding:2px;height:36px;cursor:pointer;" title="Bar Color">
+                    <button type="button" class="btn btn-sm btn-danger">&times;</button>
                 `;
-                dataInputs.appendChild(div);
-                div.querySelector(".remove").addEventListener("click", () => { div.remove(); updateChart(); });
-                div.querySelectorAll("input").forEach(input => input.addEventListener("input", updateChart));
-            }
-
-            function getRandomColor() {
-                return `#${Math.floor(Math.random()*16777215).toString(16)}`;
-            }
-
-            downloadBtn.addEventListener("click", () => {
-                const link = document.createElement("a");
-                link.href = document.getElementById("barChart").toDataURL("image/png");
-                link.download = "bar-chart.png";
-                link.click();
+                row.querySelector('input[type="text"]').addEventListener('input', (e) => {
+                    data[idx].label = e.target.value;
+                    renderChart();
+                });
+                row.querySelector('input[type="number"]').addEventListener('input', (e) => {
+                    data[idx].value = parseFloat(e.target.value) || 0;
+                    renderChart();
+                });
+                row.querySelector('input[type="color"]').addEventListener('input', (e) => {
+                    data[idx].color = e.target.value;
+                    renderChart();
+                });
+                row.querySelector('button').addEventListener('click', () => {
+                    data.splice(idx, 1);
+                    renderRows();
+                    renderChart();
+                });
+                dataRowsEl.appendChild(row);
             });
+        }
 
-            addDataBtn.addEventListener("click", () => addDataInput());
-            resetBtn.addEventListener("click", () => { chartData = []; dataInputs.innerHTML = ""; updateChart(); });
-            themeToggle.addEventListener("click", () => { document.body.classList.toggle("dark-theme"); });
+        function escapeHtml(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
 
-            addDataInput("Example", "20");
-            updateChart();
+        function renderChart() {
+            const title = document.getElementById('chartTitle').value.trim();
+            const type = document.getElementById('chartType').value;
+            const theme = document.getElementById('chartTheme').value;
+            const color = document.getElementById('accentColor').value;
+            const showValues = document.getElementById('showValues').checked;
+            const showGrid = document.getElementById('showGrid').checked;
+
+            const isLight = theme === 'light';
+            const bgFill = isLight ? '#ffffff' : '#141415';
+            const titleFill = isLight ? '#171717' : '#ededed';
+            const labelFill = isLight ? '#525252' : '#a1a1a6';
+            const mutedFill = isLight ? '#737373' : '#85858b';
+            const gridStroke = isLight ? 'rgba(23,23,23,0.1)' : 'rgba(237,237,237,0.08)';
+
+            const w = 640, h = 360;
+            const padL = type === 'hbar' ? 90 : 48;
+            const padR = 24;
+            const padT = title ? 48 : 24;
+            const padB = 40;
+            const plotW = w - padL - padR;
+            const plotH = h - padT - padB;
+            const maxVal = Math.max(1, ...data.map(d => d.value));
+
+            let svg = `<svg id="chartSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;max-height:420px;display:block;font-family:'IBM Plex Mono',monospace;">`;
+            svg += `<rect width="${w}" height="${h}" fill="${bgFill}" rx="6"/>`;
+
+            if (title) {
+                svg += `<text x="${padL}" y="26" fill="${titleFill}" font-family="'IBM Plex Sans',sans-serif" font-size="15" font-weight="500">${escapeHtml(title)}</text>`;
+            }
+
+            if (showGrid) {
+                for (let g = 0; g <= 4; g++) {
+                    if (type === 'hbar') {
+                        const gx = padL + (g / 4) * plotW;
+                        svg += `<line x1="${gx}" y1="${padT}" x2="${gx}" y2="${padT + plotH}" stroke="${gridStroke}" stroke-width="1"/>`;
+                        svg += `<text x="${gx}" y="${h - 14}" fill="${mutedFill}" font-size="10" text-anchor="middle">${Math.round((g / 4) * maxVal)}</text>`;
+                    } else {
+                        const gy = padT + plotH - (g / 4) * plotH;
+                        svg += `<line x1="${padL}" y1="${gy}" x2="${w - padR}" y2="${gy}" stroke="${gridStroke}" stroke-width="1"/>`;
+                        svg += `<text x="${padL - 8}" y="${gy + 3}" fill="${mutedFill}" font-size="10" text-anchor="end">${Math.round((g / 4) * maxVal)}</text>`;
+                    }
+                }
+            }
+
+            if (data.length > 0) {
+                if (type === 'bar') {
+                    const step = plotW / data.length;
+                    const barW = Math.min(44, step * 0.62);
+                    data.forEach((d, i) => {
+                        const barH = (d.value / maxVal) * plotH;
+                        const x = padL + i * step + (step - barW) / 2;
+                        const y = padT + plotH - barH;
+                        const c = d.color || color;
+                        svg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" fill="${c}" rx="3"/>`;
+                        svg += `<text x="${(x + barW / 2).toFixed(1)}" y="${h - 14}" fill="${labelFill}" font-size="11" text-anchor="middle">${escapeHtml(d.label)}</text>`;
+                        if (showValues) {
+                            svg += `<text x="${(x + barW / 2).toFixed(1)}" y="${(y - 6).toFixed(1)}" fill="${titleFill}" font-size="10" text-anchor="middle">${d.value}</text>`;
+                        }
+                    });
+                } else if (type === 'hbar') {
+                    const step = plotH / data.length;
+                    const barH = Math.min(28, step * 0.62);
+                    data.forEach((d, i) => {
+                        const barW = (d.value / maxVal) * plotW;
+                        const y = padT + i * step + (step - barH) / 2;
+                        const c = d.color || color;
+                        svg += `<rect x="${padL}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" fill="${c}" rx="3"/>`;
+                        svg += `<text x="${padL - 10}" y="${(y + barH / 2 + 4).toFixed(1)}" fill="${labelFill}" font-size="11" text-anchor="end">${escapeHtml(d.label)}</text>`;
+                        if (showValues) {
+                            svg += `<text x="${(padL + barW + 6).toFixed(1)}" y="${(y + barH / 2 + 4).toFixed(1)}" fill="${titleFill}" font-size="10">${d.value}</text>`;
+                        }
+                    });
+                } else {
+                    const pts = data.map((d, i) => {
+                        const x = padL + (data.length === 1 ? plotW / 2 : (i / (data.length - 1)) * plotW);
+                        const y = padT + plotH - (d.value / maxVal) * plotH;
+                        return [x, y, d];
+                    });
+                    const pathD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+                    svg += `<path d="${pathD}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+                    pts.forEach(([x, y, d]) => {
+                        svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${d.color || color}"/>`;
+                        svg += `<text x="${x.toFixed(1)}" y="${h - 14}" fill="${labelFill}" font-size="11" text-anchor="middle">${escapeHtml(d.label)}</text>`;
+                        if (showValues) {
+                            svg += `<text x="${x.toFixed(1)}" y="${(y - 10).toFixed(1)}" fill="${titleFill}" font-size="10" text-anchor="middle">${d.value}</text>`;
+                        }
+                    });
+                }
+            }
+
+            svg += '</svg>';
+            chartStage.innerHTML = svg;
+        }
+
+        document.getElementById('addRowBtn').addEventListener('click', () => {
+            data.push({ label: `Item ${data.length + 1}`, value: 50, color: document.getElementById('accentColor').value });
+            renderRows();
+            renderChart();
         });
+
+        document.getElementById('sortDescBtn').addEventListener('click', () => {
+            data.sort((a, b) => b.value - a.value);
+            renderRows();
+            renderChart();
+        });
+
+        ['chartTitle', 'chartType', 'chartTheme', 'accentColor', 'showValues', 'showGrid'].forEach(id => {
+            document.getElementById(id).addEventListener('input', renderChart);
+            document.getElementById(id).addEventListener('change', renderChart);
+        });
+
+        document.getElementById('exportSvgBtn').addEventListener('click', () => {
+            const svgEl = document.getElementById('chartSvg');
+            const blob = new Blob([svgEl.outerHTML], { type: 'image/svg+xml' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'chart.svg';
+            a.click();
+        });
+
+        document.getElementById('exportPngBtn').addEventListener('click', () => {
+            const svgEl = document.getElementById('chartSvg');
+            const svgBlob = new Blob([svgEl.outerHTML], { type: 'image/svg+xml;charset=utf-8' });
+            const url = URL.createObjectURL(svgBlob);
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                canvas.width = 1280;
+                canvas.height = 720;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                URL.revokeObjectURL(url);
+                canvas.toBlob((blob) => {
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(blob);
+                    a.download = 'chart.png';
+                    a.click();
+                }, 'image/png');
+            };
+            img.src = url;
+        });
+
+        renderRows();
+        renderChart();
     </script>
 </body>
 </html>
