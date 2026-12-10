@@ -3,260 +3,379 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Drawing App</title>
-
-    <!-- Font Awesome (Public CDN) -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-
+    <meta name="description" content="Privacy-first HD Drawpad. Sketch with Pen, Soft Brush, Crayon, Line, Rect, Circle, custom paper color, and HD PNG export." />
+    <meta name="author" content="NetAnkur" />
+    <meta name="keywords" content="drawpad, online sketchpad, hd drawing, crayon brush, NetAnkur">
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://netankur.github.io/tool/drawpad.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://netankur.github.io/tool/drawpad.html" />
+    <meta property="og:title" content="HD Drawpad — NetAnkur" />
+    <meta property="og:description" content="Privacy-first HD Drawpad. Sketch with Pen, Soft Brush, Crayon, Line, Rect, Circle, custom paper color, and HD PNG export." />
+    <meta property="og:image" content="https://netankur.github.io/assets/img/og-image.jpg" />
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://netankur.github.io/tool/drawpad.html" />
+    <meta property="twitter:title" content="HD Drawpad — NetAnkur" />
+    <meta property="twitter:description" content="Privacy-first HD Drawpad. Sketch with Pen, Soft Brush, Crayon, Line, Rect, Circle, custom paper color, and HD PNG export." />
+    <meta property="twitter:image" content="https://netankur.github.io/assets/img/og-image.jpg" />
+    <link rel="icon" type="image/x-icon" href="../home/assets/img/favicon.ico" />
+    <title>HD Drawpad — NetAnkur</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
-        /* Reset styles */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg: #141415; --surface: #19191b; --surface-raised: #232325;
+            --text: #ededed; --text-dim: #a1a1a6; --text-muted: #85858b;
+            --line: rgba(237, 237, 237, 0.14); --line-light: rgba(237, 237, 237, 0.08);
+            --accent: #f59e0b; --accent-ink: #141415; --danger: #e5484d;
+            --font-ui: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
         }
+        html, body {
+            height: 100%; font-family: var(--font-ui); font-size: 14px; background: var(--bg); color: var(--text);
+            -webkit-font-smoothing: antialiased; overflow: hidden;
+        }
+        .app { display: flex; flex-direction: column; height: 100vh; }
+        .topbar {
+            height: 48px; padding: 0 14px; background: var(--surface); border-bottom: 1px solid var(--line-light);
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        }
+        .brand { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 0.95rem; font-weight: 500; }
+        .brand-mark { color: var(--accent); font-weight: 600; }
+        .brand-credit { font-size: 0.78rem; color: var(--text-muted); font-weight: 400; }
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid var(--line-light);
+            background: var(--surface-raised); color: var(--text); font-family: var(--font-ui); font-size: 0.8rem; cursor: pointer;
+        }
+        .btn:hover { background: #2c2c30; border-color: var(--line); }
+        .btn.active { border-color: var(--accent); color: var(--accent); }
+        .btn-primary { background: var(--text); color: var(--bg); border-color: transparent; font-weight: 500; }
+        .btn-primary:hover { background: var(--accent); color: var(--accent-ink); }
+        .btn-danger { color: var(--danger); }
 
-        /* Full-screen canvas */
+        .canvas-area { flex: 1; position: relative; overflow: hidden; background: #0e0e10; padding: 12px; display: flex; }
         canvas {
+            width: 100%; height: 100%; border-radius: 8px; border: 1px solid var(--line-light);
+            cursor: crosshair; touch-action: none; display: block;
+        }
+
+        /* Floating Vertical Tool Dock */
+        .float-dock {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background-color: white;
-            cursor: crosshair;
-        }
-
-        /* Settings Button */
-        #settingsBtn {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            background: #333;
-            color: white;
-            border: none;
-            padding: 12px;
-            border-radius: 50%;
-            cursor: pointer;
-            font-size: 22px;
-            transition: 0.3s;
-        }
-
-        #settingsBtn:hover {
-            background: #555;
-        }
-
-        /* Toolbar */
-        #toolbar {
-            position: fixed;
-            top: 50%;
-            left: -80px;
-            width: 80px;
-            transform: translateY(-50%);
-            background: #222;
+            top: 24px;
+            left: 24px;
+            background: rgba(25, 25, 27, 0.94);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 8px;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            padding: 10px;
-            border-radius: 10px;
-            transition: left 0.3s ease-in-out;
-            box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);
+            gap: 6px;
+            z-index: 20;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
         }
-
-        #toolbar button, #toolbar input {
-            margin: 8px 0;
-            padding: 12px;
-            background: #444;
-            border: none;
-            color: white;
-            font-size: 18px;
-            cursor: pointer;
-            border-radius: 5px;
-            width: 50px;
-            text-align: center;
+        .float-dock.collapsed { display: none; }
+        .dock-btn {
+            width: 34px; height: 34px; border-radius: 6px; border: 1px solid transparent;
+            background: transparent; color: var(--text-dim); display: flex; align-items: center; justify-content: center; cursor: pointer;
         }
-
-        #toolbar button:hover {
-            background: #666;
-        }
-
-        #toolbar input[type="color"] {
-            width: 50px;
-            height: 40px;
-            border-radius: 5px;
-            padding: 3px;
-            border: none;
-        }
-
-        #toolbar input[type="range"] {
-            width: 60px;
-            cursor: pointer;
-        }
-
-        #brushSizeLabel {
-            color: white;
-            font-size: 14px;
-            margin-top: -5px;
-        }
-
-        /* Show toolbar when active */
-        #toolbar.active {
-            left: 10px;
+        .dock-btn:hover { background: var(--surface-raised); color: var(--text); }
+        .dock-btn.active { background: var(--surface-raised); border-color: var(--accent); color: var(--accent); }
+        .dock-sep { height: 1px; background: var(--line-light); margin: 2px 0; }
+        .dock-color {
+            width: 34px; height: 28px; border: 1px solid var(--line-light); border-radius: 6px;
+            background: none; padding: 2px; cursor: pointer;
         }
     </style>
 </head>
 <body>
+    <div class="app">
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-mark">&gt;</span>
+                <span>draw.pad</span>
+                <span class="brand-credit">by NetAnkur</span>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+                <button type="button" class="btn active" id="toolsToggleBtn" title="Toggle Tools" aria-label="Toggle Tools">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                </button>
+                <button type="button" class="btn btn-primary" id="saveBtn" title="Save HD PNG" aria-label="Save HD PNG">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                </button>
+            </div>
+        </header>
 
-    <!-- Canvas for Drawing -->
-    <canvas id="drawingCanvas"></canvas>
-
-    <!-- Settings Button -->
-    <button id="settingsBtn"><i class="fas fa-bars"></i></button>
-
-    <!-- Toolbar -->
-    <div id="toolbar">
-        <input type="color" id="colorPicker">
-        <input type="range" id="brushSize" min="1" max="20" value="5">
-        <span id="brushSizeLabel">Size: 5px</span>
-        <button id="brushTool"><i class="fas fa-paint-brush"></i></button>
-        <button id="eraserTool"><i class="fas fa-eraser"></i></button>
-        <button id="undoBtn"><i class="fas fa-undo"></i></button>
-        <button id="redoBtn"><i class="fas fa-redo"></i></button>
-        <button id="clearCanvas"><i class="fas fa-trash-alt"></i></button>
-        <button id="downloadBtn"><i class="fas fa-download"></i></button>
+        <div class="canvas-area">
+            <aside class="float-dock" id="toolsBar" aria-label="Drawing Tools">
+                <button type="button" class="dock-btn active" data-tool="pen" title="Pen">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+                </button>
+                <button type="button" class="dock-btn" data-tool="brush" title="Soft Brush">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.06 11.9l8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/></svg>
+                </button>
+                <button type="button" class="dock-btn" data-tool="crayon" title="Crayon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                </button>
+                <button type="button" class="dock-btn" data-tool="spray" title="Spray Brush">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="1"/><circle cx="16" cy="8" r="1"/><circle cx="8" cy="16" r="1"/><circle cx="16" cy="16" r="1"/><circle cx="8" cy="8" r="1"/></svg>
+                </button>
+                <button type="button" class="dock-btn" data-tool="bucket" title="Bucket Fill">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5"/><path d="M2 13h15"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"/></svg>
+                </button>
+                <button type="button" class="dock-btn" data-tool="eraser" title="Eraser">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+                </button>
+                <div class="dock-sep"></div>
+                <button type="button" class="dock-btn" data-tool="line" title="Line">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="5" y1="19" x2="19" y2="5"/></svg>
+                </button>
+                <button type="button" class="dock-btn" data-tool="rect" title="Rectangle">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+                </button>
+                <button type="button" class="dock-btn" data-tool="circle" title="Circle">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/></svg>
+                </button>
+                <div class="dock-sep"></div>
+                <input type="color" id="colorPicker" class="dock-color" value="#f59e0b" title="Stroke Color">
+                <input type="color" id="bgColorPicker" class="dock-color" value="#141415" title="Paper Color">
+                <input type="range" id="sizeSlider" min="1" max="32" value="4" title="Brush Size" style="width:34px;accent-color:var(--accent);">
+                <div class="dock-sep"></div>
+                <button type="button" class="dock-btn" id="undoBtn" title="Undo">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+                </button>
+                <button type="button" class="dock-btn" id="redoBtn" title="Redo">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+                </button>
+                <button type="button" class="dock-btn" id="clearBtn" title="Clear" style="color:var(--danger);">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </button>
+            </aside>
+            <canvas id="pad"></canvas>
+        </div>
     </div>
 
     <script>
-        // Select canvas & tools
-        const canvas = document.getElementById("drawingCanvas");
-        const ctx = canvas.getContext("2d");
-        const toolbar = document.getElementById("toolbar");
-        const settingsBtn = document.getElementById("settingsBtn");
+        const canvas = document.getElementById('pad');
+        const ctx = canvas.getContext('2d');
+        const dpr = Math.max(2, window.devicePixelRatio || 1);
 
-        const colorPicker = document.getElementById("colorPicker");
-        const brushSize = document.getElementById("brushSize");
-        const brushSizeLabel = document.getElementById("brushSizeLabel");
-        const brushTool = document.getElementById("brushTool");
-        const eraserTool = document.getElementById("eraserTool");
-        const clearCanvas = document.getElementById("clearCanvas");
-        const downloadBtn = document.getElementById("downloadBtn");
-
-        const undoBtn = document.getElementById("undoBtn");
-        const redoBtn = document.getElementById("redoBtn");
-
+        let tool = 'pen';
         let drawing = false;
-        let tool = "brush";
-        let currentColor = "#000";
-        let currentSize = 5;
+        let bgColor = '#141415';
+        let startPt = null;
+        let lastPt = null;
+        let snapshot = null;
         let history = [];
         let redoStack = [];
 
-        // Resize canvas
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-        window.addEventListener("resize", resizeCanvas);
-        resizeCanvas();
-
-        // Start Drawing
-        function startDrawing(e) {
-            drawing = true;
-            ctx.beginPath();
-            ctx.moveTo(e.clientX, e.clientY);
+        function initCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = Math.round(rect.width * dpr);
+            canvas.height = Math.round(rect.height * dpr);
+            ctx.scale(dpr, dpr);
+            ctx.fillStyle = bgColor;
+            ctx.fillRect(0, 0, rect.width, rect.height);
+            saveHistory();
         }
 
-        // Draw on Canvas
-        function draw(e) {
-            if (!drawing) return;
-
-            ctx.lineWidth = currentSize;
-            ctx.lineCap = "round";
-
-            if (tool === "brush") {
-                ctx.strokeStyle = currentColor;
-            } else if (tool === "eraser") {
-                ctx.strokeStyle = "white";
-            }
-
-            ctx.lineTo(e.clientX, e.clientY);
-            ctx.stroke();
-        }
-
-        // Stop Drawing
-        function stopDrawing() {
-            if (drawing) {
-                history.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
-                redoStack = [];
-            }
-            drawing = false;
-        }
-
-        // Undo/Redo
-        function undo() {
-            if (history.length > 0) {
-                redoStack.push(history.pop());
-                ctx.putImageData(history[history.length - 1] || ctx.createImageData(canvas.width, canvas.height), 0, 0);
-            }
-        }
-
-        function redo() {
-            if (redoStack.length > 0) {
-                history.push(redoStack.pop());
-                ctx.putImageData(history[history.length - 1], 0, 0);
-            }
-        }
-
-        // Download Drawing
-        function downloadCanvas() {
-            const link = document.createElement("a");
-            link.download = "drawing.png";
-            link.href = canvas.toDataURL("image/png");
-            link.click();
-        }
-
-        // Event Listeners for Drawing
-        canvas.addEventListener("mousedown", startDrawing);
-        canvas.addEventListener("mousemove", draw);
-        canvas.addEventListener("mouseup", stopDrawing);
-        canvas.addEventListener("mouseleave", stopDrawing);
-
-        // Touch Events
-        canvas.addEventListener("touchstart", (e) => startDrawing(e.touches[0]));
-        canvas.addEventListener("touchmove", (e) => {
-            e.preventDefault();
-            draw(e.touches[0]);
-        });
-        canvas.addEventListener("touchend", stopDrawing);
-
-        // Tool Selection
-        brushTool.addEventListener("click", () => (tool = "brush"));
-        eraserTool.addEventListener("click", () => (tool = "eraser"));
-        clearCanvas.addEventListener("click", () => {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            history = [];
+        function saveHistory() {
+            history.push(canvas.toDataURL());
+            if (history.length > 25) history.shift();
             redoStack = [];
+        }
+
+        function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        }
+
+        function drawCrayon(x, y, size, color) {
+            ctx.fillStyle = color;
+            const dots = Math.max(6, size * 2);
+            for (let i = 0; i < dots; i++) {
+                const ox = (Math.random() - 0.5) * size * 1.6;
+                const oy = (Math.random() - 0.5) * size * 1.6;
+                ctx.fillRect(x + ox, y + oy, 1.4, 1.4);
+            }
+        }
+
+        function drawSpray(x, y, size, color) {
+            ctx.fillStyle = color;
+            const count = size * 3;
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const radius = Math.random() * size * 1.8;
+                ctx.fillRect(x + Math.cos(angle) * radius, y + Math.sin(angle) * radius, 1.2, 1.2);
+            }
+        }
+
+        function floodFill(startX, startY, fillHex) {
+            const w = canvas.width, h = canvas.height;
+            const px = Math.floor(startX * dpr), py = Math.floor(startY * dpr);
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const data = imgData.data;
+            const idx0 = (py * w + px) * 4;
+            const sr = data[idx0], sg = data[idx0 + 1], sb = data[idx0 + 2], sa = data[idx0 + 3];
+            const fr = parseInt(fillHex.slice(1, 3), 16), fg = parseInt(fillHex.slice(3, 5), 16), fb = parseInt(fillHex.slice(5, 7), 16);
+            if (sr === fr && sg === fg && sb === fb && sa === 255) return;
+
+            const match = (i) => Math.abs(data[i] - sr) < 28 && Math.abs(data[i + 1] - sg) < 28 && Math.abs(data[i + 2] - sb) < 28;
+            const stack = [[px, py]];
+            const seen = new Uint8Array(w * h);
+
+            while (stack.length) {
+                const [x, y] = stack.pop();
+                if (x < 0 || x >= w || y < 0 || y >= h) continue;
+                const p = y * w + x;
+                if (seen[p]) continue;
+                const i = p * 4;
+                if (!match(i)) continue;
+                seen[p] = 1;
+                data[i] = fr; data[i + 1] = fg; data[i + 2] = fb; data[i + 3] = 255;
+                stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+            }
+            ctx.putImageData(imgData, 0, 0);
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            const pt = getPos(e);
+            const size = parseInt(document.getElementById('sizeSlider').value);
+            const color = document.getElementById('colorPicker').value;
+
+            if (tool === 'bucket') {
+                floodFill(pt.x, pt.y, color);
+                saveHistory();
+                return;
+            }
+
+            canvas.setPointerCapture(e.pointerId);
+            drawing = true;
+            startPt = pt;
+            lastPt = startPt;
+
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = size;
+            ctx.strokeStyle = tool === 'eraser' ? bgColor : color;
+            ctx.globalAlpha = tool === 'brush' ? 0.35 : 1;
+
+            if (tool === 'pen' || tool === 'brush' || tool === 'eraser') {
+                ctx.beginPath();
+                ctx.moveTo(startPt.x, startPt.y);
+            } else if (tool === 'crayon') {
+                drawCrayon(startPt.x, startPt.y, size, color);
+            } else if (tool === 'spray') {
+                drawSpray(startPt.x, startPt.y, size, color);
+            } else {
+                snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            }
         });
 
-        // Color & Brush Size
-        colorPicker.addEventListener("change", (e) => (currentColor = e.target.value));
-        brushSize.addEventListener("input", (e) => {
-            currentSize = e.target.value;
-            brushSizeLabel.textContent = `Size: ${currentSize}px`;
+        canvas.addEventListener('pointermove', (e) => {
+            if (!drawing) return;
+            const pt = getPos(e);
+            const size = parseInt(document.getElementById('sizeSlider').value);
+            const color = document.getElementById('colorPicker').value;
+
+            if (tool === 'pen' || tool === 'brush' || tool === 'eraser') {
+                const midX = (lastPt.x + pt.x) / 2;
+                const midY = (lastPt.y + pt.y) / 2;
+                ctx.quadraticCurveTo(lastPt.x, lastPt.y, midX, midY);
+                ctx.stroke();
+                lastPt = pt;
+            } else if (tool === 'crayon') {
+                drawCrayon(pt.x, pt.y, size, color);
+            } else if (tool === 'spray') {
+                drawSpray(pt.x, pt.y, size, color);
+            } else {
+                ctx.putImageData(snapshot, 0, 0);
+                ctx.beginPath();
+                if (tool === 'line') {
+                    ctx.moveTo(startPt.x, startPt.y);
+                    ctx.lineTo(pt.x, pt.y);
+                } else if (tool === 'rect') {
+                    ctx.rect(startPt.x, startPt.y, pt.x - startPt.x, pt.y - startPt.y);
+                } else if (tool === 'circle') {
+                    const r = Math.hypot(pt.x - startPt.x, pt.y - startPt.y);
+                    ctx.arc(startPt.x, startPt.y, r, 0, Math.PI * 2);
+                }
+                ctx.stroke();
+            }
         });
 
-        // Undo/Redo
-        undoBtn.addEventListener("click", undo);
-        redoBtn.addEventListener("click", redo);
-
-        // Download
-        downloadBtn.addEventListener("click", downloadCanvas);
-
-        // Toggle Toolbar
-        settingsBtn.addEventListener("click", () => {
-            toolbar.classList.toggle("active");
+        canvas.addEventListener('pointerup', () => {
+            if (!drawing) return;
+            drawing = false;
+            ctx.globalAlpha = 1;
+            saveHistory();
         });
+
+        document.querySelectorAll('[data-tool]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('[data-tool]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                tool = btn.dataset.tool;
+            });
+        });
+
+        document.getElementById('toolsToggleBtn').addEventListener('click', (e) => {
+            const bar = document.getElementById('toolsBar');
+            const isCollapsed = bar.classList.toggle('collapsed');
+            e.target.classList.toggle('active', !isCollapsed);
+        });
+
+        document.getElementById('bgColorPicker').addEventListener('input', (e) => {
+            bgColor = e.target.value;
+            const rect = canvas.getBoundingClientRect();
+            ctx.fillStyle = bgColor;
+            ctx.fillRect(0, 0, rect.width, rect.height);
+            saveHistory();
+        });
+
+        function restoreDataUrl(url) {
+            const img = new Image();
+            img.onload = () => {
+                const rect = canvas.getBoundingClientRect();
+                ctx.clearRect(0, 0, rect.width, rect.height);
+                ctx.drawImage(img, 0, 0, rect.width, rect.height);
+            };
+            img.src = url;
+        }
+
+        document.getElementById('undoBtn').addEventListener('click', () => {
+            if (history.length <= 1) return;
+            redoStack.push(history.pop());
+            restoreDataUrl(history[history.length - 1]);
+        });
+
+        document.getElementById('redoBtn').addEventListener('click', () => {
+            if (!redoStack.length) return;
+            const next = redoStack.pop();
+            history.push(next);
+            restoreDataUrl(next);
+        });
+
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            const rect = canvas.getBoundingClientRect();
+            ctx.fillStyle = bgColor;
+            ctx.fillRect(0, 0, rect.width, rect.height);
+            saveHistory();
+        });
+
+        document.getElementById('saveBtn').addEventListener('click', () => {
+            const a = document.createElement('a');
+            a.href = canvas.toDataURL('image/png');
+            a.download = 'drawpad-hd.png';
+            a.click();
+        });
+
+        initCanvas();
     </script>
-
 </body>
 </html>

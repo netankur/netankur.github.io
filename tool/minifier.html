@@ -3,233 +3,175 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Code Minifier & Beautifier</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.14.7/beautify.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.14.7/beautify-css.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.14.7/beautify-html.min.js"></script>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap">
+    <meta name="description" content="Privacy-first HTML, CSS, JavaScript, and JSON Minifier. Compress code and see exact byte savings locally in your browser." />
+    <meta name="author" content="NetAnkur" />
+    <meta name="keywords" content="code minifier, html minifier, css minifier, js minifier, json minifier, NetAnkur">
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://netankur.github.io/tool/minifier.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://netankur.github.io/tool/minifier.html" />
+    <meta property="og:title" content="Code Minifier — NetAnkur" />
+    <meta property="og:description" content="Privacy-first HTML, CSS, JavaScript, and JSON Minifier. Compress code and see exact byte savings locally in your browser." />
+    <meta property="og:image" content="https://netankur.github.io/assets/img/og-image.jpg" />
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://netankur.github.io/tool/minifier.html" />
+    <meta property="twitter:title" content="Code Minifier — NetAnkur" />
+    <meta property="twitter:description" content="Privacy-first HTML, CSS, JavaScript, and JSON Minifier. Compress code and see exact byte savings locally in your browser." />
+    <meta property="twitter:image" content="https://netankur.github.io/assets/img/og-image.jpg" />
+    <link rel="icon" type="image/x-icon" href="../home/assets/img/favicon.ico" />
+    <title>Code Minifier — NetAnkur</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
-        body {
-            background: linear-gradient(135deg, #1E1E1E, #333);
-            color: white;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            padding: 5px;
-            transition: background 0.3s;
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg: #141415; --surface: #19191b; --surface-raised: #232325;
+            --text: #ededed; --text-dim: #a1a1a6; --text-muted: #85858b;
+            --line: rgba(237, 237, 237, 0.14); --line-light: rgba(237, 237, 237, 0.08);
+            --accent: #f59e0b; --accent-ink: #141415; --positive: #4cc38a;
+            --font-ui: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
         }
-        .container {
-            width: 95%;
-            max-width: 750px;
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            border-radius: 10px;
-            padding: 15px;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
+        html, body {
+            font-family: var(--font-ui); font-size: 14px; background: var(--bg); color: var(--text);
+            min-height: 100vh; -webkit-font-smoothing: antialiased; overflow-x: hidden;
         }
-        h1 { font-size: 20px; font-weight: 600; margin-bottom: 5px; }
+        .workbench { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; display: flex; flex-direction: column; gap: 16px; }
+        .topbar { display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid var(--line-light); gap: 12px; flex-wrap: wrap; }
+        .brand { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 1rem; font-weight: 500; }
+        .brand-mark { color: var(--accent); font-weight: 600; }
+        .brand-credit { font-size: 0.78rem; color: var(--text-muted); font-weight: 400; }
+        .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .input, .btn {
+            height: 34px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--line-light);
+            background: var(--surface-raised); color: var(--text); font-family: var(--font-ui); font-size: 0.82rem; cursor: pointer; outline: none;
+        }
+        .btn:hover { background: #2c2c30; border-color: var(--line); }
+        .btn-primary { background: var(--text); color: var(--bg); border-color: transparent; font-weight: 500; }
+        .btn-primary:hover { background: var(--accent); color: var(--accent-ink); }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+        .panel { background: var(--surface); border: 1px solid var(--line-light); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+        .panel-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; color: var(--text-dim); }
+        .meta { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 0.75rem; color: var(--text-muted); }
         textarea {
-            width: 100%;
-            min-height: 100px;
-            max-height: 45vh;
-            height: auto;
-            background: #222;
-            color: #fff;
-            border: 2px solid transparent;
-            border-radius: 6px;
-            padding: 10px;
-            font-size: 14px;
-            resize: vertical;
-            outline: none;
-            transition: 0.3s;
+            width: 100%; min-height: 360px; padding: 12px; background: var(--bg); border: 1px solid var(--line-light);
+            border-radius: 6px; color: var(--text); font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.55; resize: vertical; outline: none;
         }
-        textarea:focus {
-            border-color: #00c853;
-            box-shadow: 0 0 8px rgba(0, 200, 83, 0.5);
-        }
-        .settings, .buttons {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            gap: 5px;
-        }
-        select, button, .checkbox-container input {
-            padding: 10px;
-            font-size: 14px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: 0.3s;
-        }
-        select { background: #222; color: #fff; outline: none; }
-        button {
-            flex: 1;
-            background: #00c853;
-            color: white;
-            font-weight: bold;
-            box-shadow: 0 4px 6px rgba(0, 200, 83, 0.3);
-            min-width: 100px;
-        }
-        button:hover { background: #009e5c; }
-        #themeToggle {
-            background: transparent;
-            color: white;
-            border: 2px solid white;
-        }
-        #themeToggle:hover {
-            background: white;
-            color: #222;
-        }
-        .checkbox-container {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            font-size: 14px;
-        }
-        .checkbox-container input {
-            appearance: none;
-            width: 18px;
-            height: 18px;
-            border-radius: 4px;
-            border: 2px solid #00c853;
-            background: transparent;
-            position: relative;
-        }
-        .checkbox-container input:checked {
-            background: #00c853;
-        }
-        .checkbox-container input:checked::after {
-            content: "✔";
-            font-size: 14px;
-            color: white;
-            position: absolute;
-            top: 0;
-            left: 3px;
-        }
-        .light-mode {
-            background: linear-gradient(135deg, #F4F4F4, #DDD);
-            color: #222;
-        }
-        .light-mode .container {
-            background: rgba(255, 255, 255, 0.6);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
-        }
-        .light-mode textarea, .light-mode select {
-            background: #fff;
-            color: #222;
-            border-color: #ddd;
-        }
-        .light-mode button {
-            background: #007BFF;
-            box-shadow: 0 4px 6px rgba(0, 123, 255, 0.3);
-        }
-        .light-mode button:hover { background: #005ecb; }
-        .light-mode #themeToggle {
-            border: 2px solid black;
-            color: black;
-        }
+        textarea:focus { border-color: var(--accent); }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Code Minifier & Beautifier</h1>
-        <button id="themeToggle">🌙 Dark Mode</button>
-        
-        <textarea id="codeInput" placeholder="Enter HTML, CSS, or JS..." oninput="autoResize(this)"></textarea>
-
-        <div class="settings">
-            <label>Indent Size: 
-                <select id="indentSize">
-                    <option value="2">2</option>
-                    <option value="4" selected>4</option>
-                    <option value="8">8</option>
-                </select>
-            </label>
-            <div class="checkbox-container">
-                <input type="checkbox" id="removeComments">
-                <label for="removeComments">Remove Comments</label>
+    <div class="workbench">
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-mark">&gt;</span>
+                <span>code.minifier</span>
+                <span class="brand-credit">by NetAnkur</span>
             </div>
-        </div>
+            <div class="toolbar">
+                <select id="langSelect" class="input">
+                    <option value="html" selected>HTML</option>
+                    <option value="css">CSS</option>
+                    <option value="js">JavaScript</option>
+                    <option value="json">JSON</option>
+                </select>
+                <button type="button" class="btn btn-primary" id="minifyBtn">Minify</button>
+                <button type="button" class="btn" id="copyBtn">Copy Output</button>
+                <button type="button" class="btn" id="clearBtn">Clear</button>
+            </div>
+        </header>
 
-        <div class="buttons">
-            <button onclick="beautifyCode()">Beautify</button>
-            <button onclick="minifyCode()">Minify</button>
-            <button onclick="clearCode()">Clear</button>
-            <button onclick="copyCode()">Copy</button>
-            <button onclick="downloadCode()">Download</button>
-        </div>
+        <div class="grid-2">
+            <section class="panel">
+                <div class="panel-head">
+                    <span>Input</span>
+                    <span class="meta" id="inSize">0 B</span>
+                </div>
+                <textarea id="inputArea" placeholder="Paste HTML, CSS, JS, or JSON here..."></textarea>
+            </section>
 
-        <textarea id="codeOutput" placeholder="Output will appear here..." readonly></textarea>
+            <section class="panel">
+                <div class="panel-head">
+                    <span>Output</span>
+                    <span class="meta" id="outSize">0 B · 0% saved</span>
+                </div>
+                <textarea id="outputArea" readonly placeholder="Minified output..."></textarea>
+            </section>
+        </div>
     </div>
 
     <script>
-        document.getElementById("themeToggle").addEventListener("click", function() {
-            document.body.classList.toggle("light-mode");
-            this.textContent = document.body.classList.contains("light-mode") ? "🌞 Light Mode" : "🌙 Dark Mode";
-        });
+        const inputArea = document.getElementById('inputArea');
+        const outputArea = document.getElementById('outputArea');
+        const langSelect = document.getElementById('langSelect');
 
-        function autoResize(textarea) {
-            textarea.style.height = "auto";
-            textarea.style.height = (textarea.scrollHeight) + "px";
-        }
-
-        function beautifyCode() {
-            let code = document.getElementById("codeInput").value;
-            let indentSize = parseInt(document.getElementById("indentSize").value);
-            let formattedCode = html_beautify(code, { indent_size: indentSize });
-            document.getElementById("codeOutput").value = formattedCode;
-            autoResize(document.getElementById("codeOutput"));
+        function fmtBytes(b) {
+            if (b < 1024) return `${b} B`;
+            return `${(b / 1024).toFixed(2)} KB`;
         }
 
         function minifyCode() {
-            let code = document.getElementById("codeInput").value;
-            let removeComments = document.getElementById("removeComments").checked;
-            if (removeComments) {
-                code = code.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '');
+            const raw = inputArea.value;
+            const lang = langSelect.value;
+            let out = raw;
+
+            if (lang === 'json') {
+                try {
+                    out = JSON.stringify(JSON.parse(raw));
+                } catch (e) {
+                    out = 'Invalid JSON';
+                }
+            } else if (lang === 'css') {
+                out = raw
+                    .replace(/\/\*[\s\S]*?\*\//g, '')
+                    .replace(/\s*([{}:;,>+~])\s*/g, '$1')
+                    .replace(/;}/g, '}')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+            } else if (lang === 'html') {
+                out = raw
+                    .replace(/<!--[\s\S]*?-->/g, '')
+                    .replace(/>\s+</g, '><')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+            } else if (lang === 'js') {
+                out = raw
+                    .replace(/\/\*[\s\S]*?\*\//g, '')
+                    .replace(/(^|[^:])\/\/.*$/gm, '$1')
+                    .replace(/\s+/g, ' ')
+                    .replace(/\s*([=+\-*/{}();,:<>!&|?])\s*/g, '$1')
+                    .trim();
             }
-            let minifiedCode = code.replace(/\s+/g, ' ').trim();
-            document.getElementById("codeOutput").value = minifiedCode;
-            autoResize(document.getElementById("codeOutput"));
+
+            outputArea.value = out;
+            const inB = new Blob([raw]).size;
+            const outB = new Blob([out]).size;
+            const saved = inB > 0 ? Math.max(0, Math.round(((inB - outB) / inB) * 100)) : 0;
+            document.getElementById('inSize').textContent = fmtBytes(inB);
+            document.getElementById('outSize').textContent = `${fmtBytes(outB)} · ${saved}% saved`;
         }
 
-        function clearCode() {
-            document.getElementById("codeInput").value = "";
-            document.getElementById("codeOutput").value = "";
-        }
+        document.getElementById('minifyBtn').addEventListener('click', minifyCode);
+        inputArea.addEventListener('input', () => {
+            document.getElementById('inSize').textContent = fmtBytes(new Blob([inputArea.value]).size);
+        });
 
-function copyCode() {
-    let outputText = document.getElementById("codeOutput").value;
-    if (!outputText) {
-        alert("Nothing to copy!");
-        return;
-    }
-    navigator.clipboard.writeText(outputText).then(() => {
-        alert("Copied to clipboard!");
-    }).catch(err => {
-        console.error("Failed to copy: ", err);
-    });
-}
+        document.getElementById('copyBtn').addEventListener('click', async (e) => {
+            const text = outputArea.value;
+            if (!text) return;
+            try { await navigator.clipboard.writeText(text); } catch (err) {}
+            e.target.textContent = 'Copied';
+            setTimeout(() => { e.target.textContent = 'Copy Output'; }, 1200);
+        });
 
-function downloadCode() {
-    let outputText = document.getElementById("codeOutput").value;
-    if (!outputText) {
-        alert("Nothing to download!");
-        return;
-    }
-    let blob = new Blob([outputText], { type: "text/plain" });
-    let link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = "formatted_code.txt";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-}
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            inputArea.value = '';
+            outputArea.value = '';
+            document.getElementById('inSize').textContent = '0 B';
+            document.getElementById('outSize').textContent = '0 B · 0% saved';
+        });
     </script>
 </body>
 </html>

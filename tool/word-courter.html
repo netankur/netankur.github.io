@@ -3,361 +3,161 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Word Counter</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta name="description" content="Privacy-first Word Counter & Text Analyzer. Count words, characters, sentences, reading time, and top keywords locally in your browser." />
+    <meta name="author" content="NetAnkur" />
+    <meta name="keywords" content="word counter, character counter, reading time calculator, keyword density, NetAnkur">
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://netankur.github.io/tool/word-courter.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://netankur.github.io/tool/word-courter.html" />
+    <meta property="og:title" content="Word Counter — NetAnkur" />
+    <meta property="og:description" content="Privacy-first Word Counter & Text Analyzer. Count words, characters, sentences, reading time, and top keywords locally in your browser." />
+    <meta property="og:image" content="https://netankur.github.io/assets/img/og-image.jpg" />
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://netankur.github.io/tool/word-courter.html" />
+    <meta property="twitter:title" content="Word Counter — NetAnkur" />
+    <meta property="twitter:description" content="Privacy-first Word Counter & Text Analyzer. Count words, characters, sentences, reading time, and top keywords locally in your browser." />
+    <meta property="twitter:image" content="https://netankur.github.io/assets/img/og-image.jpg" />
+    <link rel="icon" type="image/x-icon" href="../home/assets/img/favicon.ico" />
+    <title>Word Counter — NetAnkur</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
-        .gradient-bg {
-            background: linear-gradient(135deg, #6e8efb, #a777e3);
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg: #141415; --surface: #19191b; --surface-raised: #232325;
+            --text: #ededed; --text-dim: #a1a1a6; --text-muted: #85858b;
+            --line: rgba(237, 237, 237, 0.14); --line-light: rgba(237, 237, 237, 0.08);
+            --accent: #f59e0b; --accent-ink: #141415; --danger: #e5484d;
+            --font-ui: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
         }
-        .text-area-shadow {
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        html, body {
+            font-family: var(--font-ui); font-size: 14px; background: var(--bg); color: var(--text);
+            min-height: 100vh; -webkit-font-smoothing: antialiased; overflow-x: hidden;
         }
-        .stat-card {
-            transition: all 0.3s ease;
+        .workbench { max-width: 1000px; margin: 0 auto; padding: 24px 16px 48px; display: flex; flex-direction: column; gap: 16px; }
+        .topbar { display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid var(--line-light); gap: 10px; flex-wrap: wrap; }
+        .brand { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 1rem; font-weight: 500; }
+        .brand-mark { color: var(--accent); font-weight: 600; }
+        .brand-credit { font-size: 0.78rem; color: var(--text-muted); font-weight: 400; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+        .stat-box { background: var(--surface); border: 1px solid var(--line-light); border-radius: 8px; padding: 12px; }
+        .stat-label { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 2px; }
+        .stat-val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 1.25rem; font-weight: 500; color: var(--text); }
+        .grid-main { display: grid; grid-template-columns: 1fr; gap: 16px; }
+        @media (min-width: 820px) { .grid-main { grid-template-columns: 1fr 280px; align-items: start; } }
+        .panel { background: var(--surface); border: 1px solid var(--line-light); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+        .toolbar { display: flex; gap: 6px; flex-wrap: wrap; }
+        .btn {
+            height: 30px; padding: 0 10px; border-radius: 6px; border: 1px solid var(--line-light);
+            background: var(--surface-raised); color: var(--text); font-family: var(--font-ui); font-size: 0.78rem; cursor: pointer;
         }
-        .stat-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        .btn:hover { background: #2c2c30; border-color: var(--line); }
+        .btn-danger { color: var(--danger); }
+        textarea {
+            width: 100%; min-height: 340px; padding: 14px; background: var(--bg); border: 1px solid var(--line-light);
+            border-radius: 8px; color: var(--text); font-family: var(--font-ui); font-size: 0.95rem; line-height: 1.65; resize: vertical; outline: none;
         }
-        .progress-bar {
-            height: 6px;
-            border-radius: 3px;
-            background-color: #e0e0e0;
-        }
-        .progress-fill {
-            height: 100%;
-            border-radius: 3px;
-            background: linear-gradient(90deg, #6e8efb, #a777e3);
-            transition: width 0.5s ease;
+        textarea:focus { border-color: var(--accent); }
+        .kw-list { display: flex; flex-direction: column; gap: 6px; }
+        .kw-row {
+            display: flex; justify-content: space-between; padding: 6px 10px; background: var(--bg);
+            border: 1px solid var(--line-light); border-radius: 6px; font-family: var(--font-mono); font-size: 0.8rem;
         }
     </style>
 </head>
-<body class="min-h-screen bg-gray-50">
-    <div class="gradient-bg text-white py-8 px-4">
-        <div class="container mx-auto max-w-6xl">
-            <h1 class="text-3xl md:text-4xl font-bold text-center mb-2">Word Counter</h1>
-        </div>
-    </div>
-
-    <div class="container mx-auto max-w-6xl px-4 py-8 -mt-10">
-        <div class="bg-white rounded-xl shadow-lg text-area-shadow overflow-hidden">
-            <div class="p-1 bg-gradient-to-r from-blue-500 to-purple-500"></div>
-            <div class="p-6">
-                <div class="flex justify-between items-center mb-4">
-                    <h2 class="text-xl font-semibold text-gray-800">Enter your text below</h2>
-                    <div class="flex space-x-2">
-                        <button id="clear-btn" class="px-3 py-1 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-md text-sm transition">
-                            <i class="fas fa-trash-alt mr-1"></i> Clear
-                        </button>
-                        <button id="copy-btn" class="px-3 py-1 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-md text-sm transition">
-                            <i class="fas fa-copy mr-1"></i> Copy
-                        </button>
-                    </div>
-                </div>
-                <textarea id="text-input" class="w-full h-64 p-4 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition" placeholder="Type or paste your text here..."></textarea>
-                
-                <div class="mt-4 flex items-center">
-                    <div class="flex-1">
-                        <div class="progress-bar">
-                            <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
-                        </div>
-                    </div>
-                    <span id="progress-text" class="ml-2 text-sm text-gray-500">0%</span>
-                </div>
+<body>
+    <div class="workbench">
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-mark">&gt;</span>
+                <span>word.counter</span>
+                <span class="brand-credit">by NetAnkur</span>
             </div>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-box"><div class="stat-label">Words</div><div class="stat-val" id="wordsVal">0</div></div>
+            <div class="stat-box"><div class="stat-label">Characters</div><div class="stat-val" id="charsVal">0</div></div>
+            <div class="stat-box"><div class="stat-label">No Spaces</div><div class="stat-val" id="noSpaceVal">0</div></div>
+            <div class="stat-box"><div class="stat-label">Sentences</div><div class="stat-val" id="sentVal">0</div></div>
+            <div class="stat-box"><div class="stat-label">Paragraphs</div><div class="stat-val" id="paraVal">0</div></div>
+            <div class="stat-box"><div class="stat-label">Read Time</div><div class="stat-val" id="readVal">0s</div></div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
-            <div class="stat-card bg-white p-6 rounded-xl shadow-md border-l-4 border-blue-500">
-                <div class="flex items-center">
-                    <div class="p-3 rounded-full bg-blue-100 text-blue-600 mr-4">
-                        <i class="fas fa-font text-lg"></i>
-                    </div>
-                    <div>
-                        <p class="text-gray-500 text-sm">Words</p>
-                        <h3 id="word-count" class="text-2xl font-bold">0</h3>
-                    </div>
+        <div class="grid-main">
+            <section class="panel">
+                <div class="toolbar">
+                    <button type="button" class="btn" id="upperBtn">UPPERCASE</button>
+                    <button type="button" class="btn" id="lowerBtn">lowercase</button>
+                    <button type="button" class="btn" id="titleBtn">Title Case</button>
+                    <button type="button" class="btn" id="trimBtn">Trim Spaces</button>
+                    <button type="button" class="btn" id="copyBtn">Copy</button>
+                    <button type="button" class="btn btn-danger" id="clearBtn">Clear</button>
                 </div>
-            </div>
+                <textarea id="textInput" placeholder="Paste or type your text here..."></textarea>
+            </section>
 
-            <div class="stat-card bg-white p-6 rounded-xl shadow-md border-l-4 border-purple-500">
-                <div class="flex items-center">
-                    <div class="p-3 rounded-full bg-purple-100 text-purple-600 mr-4">
-                        <i class="fas fa-keyboard text-lg"></i>
-                    </div>
-                    <div>
-                        <p class="text-gray-500 text-sm">Characters</p>
-                        <h3 id="char-count" class="text-2xl font-bold">0</h3>
-                    </div>
+            <aside class="panel">
+                <div style="font-size:0.85rem;font-weight:500;color:var(--text-dim);">Top Keywords</div>
+                <div class="kw-list" id="kwList">
+                    <div style="color:var(--text-muted);font-family:var(--font-mono);font-size:0.78rem;">No words yet</div>
                 </div>
-            </div>
-
-            <div class="stat-card bg-white p-6 rounded-xl shadow-md border-l-4 border-green-500">
-                <div class="flex items-center">
-                    <div class="p-3 rounded-full bg-green-100 text-green-600 mr-4">
-                        <i class="fas fa-clock text-lg"></i>
-                    </div>
-                    <div>
-                        <p class="text-gray-500 text-sm">Reading Time</p>
-                        <h3 id="reading-time" class="text-2xl font-bold">0s</h3>
-                    </div>
-                </div>
-            </div>
-
-            <div class="stat-card bg-white p-6 rounded-xl shadow-md border-l-4 border-yellow-500">
-                <div class="flex items-center">
-                    <div class="p-3 rounded-full bg-yellow-100 text-yellow-600 mr-4">
-                        <i class="fas fa-stopwatch text-lg"></i>
-                    </div>
-                    <div>
-                        <p class="text-gray-500 text-sm">Speaking Time</p>
-                        <h3 id="speaking-time" class="text-2xl font-bold">0s</h3>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8">
-            <div class="bg-white p-6 rounded-xl shadow-md">
-                <h3 class="text-lg font-semibold mb-4 flex items-center">
-                    <i class="fas fa-chart-bar text-blue-500 mr-2"></i>
-                    Detailed Statistics
-                </h3>
-                <div class="space-y-3">
-                    <div class="flex justify-between">
-                        <span class="text-gray-600">Characters (no spaces)</span>
-                        <span id="char-no-spaces" class="font-medium">0</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="text-gray-600">Sentences</span>
-                        <span id="sentence-count" class="font-medium">0</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="text-gray-600">Paragraphs</span>
-                        <span id="paragraph-count" class="font-medium">0</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="text-gray-600">Avg. Word Length</span>
-                        <span id="avg-word-length" class="font-medium">0</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-white p-6 rounded-xl shadow-md">
-                <h3 class="text-lg font-semibold mb-4 flex items-center">
-                    <i class="fas fa-tachometer-alt text-purple-500 mr-2"></i>
-                    Text Analysis
-                </h3>
-                <div class="space-y-3">
-                    <div>
-                        <div class="flex justify-between mb-1">
-                            <span class="text-gray-600">Short Words (&lt;4 chars)</span>
-                            <span id="short-words" class="font-medium">0</span>
-                        </div>
-                        <div class="w-full bg-gray-200 rounded-full h-2">
-                            <div id="short-words-bar" class="bg-blue-500 h-2 rounded-full" style="width: 0%"></div>
-                        </div>
-                    </div>
-                    <div>
-                        <div class="flex justify-between mb-1">
-                            <span class="text-gray-600">Long Words (&gt;6 chars)</span>
-                            <span id="long-words" class="font-medium">0</span>
-                        </div>
-                        <div class="w-full bg-gray-200 rounded-full h-2">
-                            <div id="long-words-bar" class="bg-purple-500 h-2 rounded-full" style="width: 0%"></div>
-                        </div>
-                    </div>
-                    <div>
-                        <div class="flex justify-between mb-1">
-                            <span class="text-gray-600">Unique Words</span>
-                            <span id="unique-words" class="font-medium">0</span>
-                        </div>
-                        <div class="w-full bg-gray-200 rounded-full h-2">
-                            <div id="unique-words-bar" class="bg-green-500 h-2 rounded-full" style="width: 0%"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="bg-white p-6 rounded-xl shadow-md mt-8">
-            <h3 class="text-lg font-semibold mb-4 flex items-center">
-                <i class="fas fa-list-ol text-yellow-500 mr-2"></i>
-                Keyword Density
-            </h3>
-            <div id="keyword-density" class="flex flex-wrap gap-2">
-                <div class="text-center text-sm px-3 py-1 bg-gray-100 rounded-full">
-                    No keywords detected
-                </div>
-            </div>
+            </aside>
         </div>
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const textInput = document.getElementById('text-input');
-            const wordCount = document.getElementById('word-count');
-            const charCount = document.getElementById('char-count');
-            const charNoSpaces = document.getElementById('char-no-spaces');
-            const sentenceCount = document.getElementById('sentence-count');
-            const paragraphCount = document.getElementById('paragraph-count');
-            const readingTime = document.getElementById('reading-time');
-            const speakingTime = document.getElementById('speaking-time');
-            const avgWordLength = document.getElementById('avg-word-length');
-            const shortWords = document.getElementById('short-words');
-            const longWords = document.getElementById('long-words');
-            const uniqueWords = document.getElementById('unique-words');
-            const progressFill = document.getElementById('progress-fill');
-            const progressText = document.getElementById('progress-text');
-            const clearBtn = document.getElementById('clear-btn');
-            const copyBtn = document.getElementById('copy-btn');
-            const keywordDensity = document.getElementById('keyword-density');
-            const shortWordsBar = document.getElementById('short-words-bar');
-            const longWordsBar = document.getElementById('long-words-bar');
-            const uniqueWordsBar = document.getElementById('unique-words-bar');
+        const STOP = new Set(['the','a','an','and','or','but','in','on','at','to','for','of','with','by','is','it','as','be','this','that','are','was','were','from']);
+        const textInput = document.getElementById('textInput');
 
-            // Max characters for progress calculation
-            const MAX_CHARS = 10000;
+        function analyze() {
+            const text = textInput.value;
+            const words = text.trim() ? text.trim().split(/\s+/) : [];
+            const chars = text.length;
+            const noSpaces = text.replace(/\s/g, '').length;
+            const sentences = text.trim() ? text.split(/[.!?]+/).filter(s => s.trim().length > 0).length : 0;
+            const paras = text.trim() ? text.split(/\n+/).filter(p => p.trim().length > 0).length : 0;
+            const readSec = Math.ceil((words.length / 200) * 60);
 
-            textInput.addEventListener('input', updateCounts);
-            clearBtn.addEventListener('click', clearText);
-            copyBtn.addEventListener('click', copyText);
+            document.getElementById('wordsVal').textContent = words.length;
+            document.getElementById('charsVal').textContent = chars;
+            document.getElementById('noSpaceVal').textContent = noSpaces;
+            document.getElementById('sentVal').textContent = sentences;
+            document.getElementById('paraVal').textContent = paras;
+            document.getElementById('readVal').textContent = readSec >= 60 ? `${Math.floor(readSec / 60)}m ${readSec % 60}s` : `${readSec}s`;
 
-            function updateCounts() {
-                const text = textInput.value;
-                const words = text.trim() ? text.trim().split(/\s+/) : [];
-                const chars = text.length;
-                const charsNoSpaces = text.replace(/\s+/g, '').length;
-                
-                // Word count
-                wordCount.textContent = words.length;
-                
-                // Character counts
-                charCount.textContent = chars;
-                charNoSpaces.textContent = charsNoSpaces;
-                
-                // Sentences (simple count based on punctuation)
-                const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0);
-                sentenceCount.textContent = sentences.length;
-                
-                // Paragraphs
-                const paragraphs = text.split(/\n\s*\n/).filter(p => p.trim().length > 0);
-                paragraphCount.textContent = paragraphs.length;
-                
-                // Reading time (avg. reading speed: 200 words per minute)
-                const readingTimeMinutes = words.length / 200;
-                readingTime.textContent = readingTimeMinutes < 1 
-                    ? `${Math.ceil(readingTimeMinutes * 60)}s` 
-                    : `${Math.ceil(readingTimeMinutes)}m`;
-                
-                // Speaking time (avg. speaking speed: 150 words per minute)
-                const speakingTimeMinutes = words.length / 150;
-                speakingTime.textContent = speakingTimeMinutes < 1 
-                    ? `${Math.ceil(speakingTimeMinutes * 60)}s` 
-                    : `${Math.ceil(speakingTimeMinutes)}m`;
-                
-                // Average word length
-                const totalLetters = words.join('').length;
-                avgWordLength.textContent = words.length ? (totalLetters / words.length).toFixed(1) : '0';
-                
-                // Short and long words
-                const shortWordsCount = words.filter(w => w.length < 4).length;
-                const longWordsCount = words.filter(w => w.length > 6).length;
-                shortWords.textContent = shortWordsCount;
-                longWords.textContent = longWordsCount;
-                
-                // Unique words
-                const uniqueWordsCount = new Set(words.map(w => w.toLowerCase())).size;
-                uniqueWords.textContent = uniqueWordsCount;
-                
-                // Progress bar
-                const progressPercent = Math.min((chars / MAX_CHARS) * 100, 100);
-                progressFill.style.width = `${progressPercent}%`;
-                progressText.textContent = `${Math.round(progressPercent)}%`;
-                
-                // Word length distribution bars
-                if (words.length) {
-                    shortWordsBar.style.width = `${(shortWordsCount / words.length) * 100}%`;
-                    longWordsBar.style.width = `${(longWordsCount / words.length) * 100}%`;
-                    uniqueWordsBar.style.width = `${(uniqueWordsCount / words.length) * 100}%`;
-                } else {
-                    shortWordsBar.style.width = '0%';
-                    longWordsBar.style.width = '0%';
-                    uniqueWordsBar.style.width = '0%';
-                }
-                
-                // Keyword density (top 10 most frequent words)
-                updateKeywordDensity(words);
-            }
-            
-            function updateKeywordDensity(words) {
-                if (words.length === 0) {
-                    keywordDensity.innerHTML = `
-                        <div class="text-center text-sm px-3 py-1 bg-gray-100 rounded-full">
-                            No keywords detected
-                        </div>
-                    `;
-                    return;
-                }
-                
-                // Filter out common words and short words
-                const commonWords = new Set(['the', 'and', 'a', 'to', 'of', 'in', 'is', 'it', 'that', 'for', 'you', 'was', 'on', 'are', 'with', 'as', 'at', 'be', 'this', 'have', 'from', 'or', 'an', 'by', 'not', 'but', 'what', 'all', 'were', 'we', 'when', 'your', 'can', 'said', 'there', 'use', 'they', 'which', 'she', 'do', 'how', 'their', 'if', 'will', 'up', 'other', 'about', 'out', 'many', 'then', 'them', 'these', 'so', 'some', 'her', 'would', 'make', 'like', 'him', 'into', 'time', 'has', 'look', 'two', 'more', 'go', 'see', 'no', 'way', 'could', 'my', 'than', 'first', 'been', 'its', 'who', 'now', 'people', 'get', 'made', 'may', 'part']);
-                
-                const wordFrequency = {};
-                words.forEach(word => {
-                    const lowerWord = word.toLowerCase().replace(/[^a-z']/g, '');
-                    if (lowerWord.length > 3 && !commonWords.has(lowerWord)) {
-                        wordFrequency[lowerWord] = (wordFrequency[lowerWord] || 0) + 1;
-                    }
-                });
-                
-                const sortedKeywords = Object.entries(wordFrequency)
-                    .sort((a, b) => b[1] - a[1])
-                    .slice(0, 10);
-                
-                if (sortedKeywords.length === 0) {
-                    keywordDensity.innerHTML = `
-                        <div class="text-center text-sm px-3 py-1 bg-gray-100 rounded-full">
-                            No significant keywords found
-                        </div>
-                    `;
-                    return;
-                }
-                
-                const maxFrequency = sortedKeywords[0][1];
-                keywordDensity.innerHTML = sortedKeywords.map(([word, count]) => {
-                    const percentage = (count / words.length * 100).toFixed(1);
-                    const intensity = Math.min(90 + Math.floor(count / maxFrequency * 10) * 10, 100);
-                    return `
-                        <div class="flex items-center gap-2">
-                            <span class="text-sm font-medium">${word}</span>
-                            <span class="text-xs text-gray-500">${count} (${percentage}%)</span>
-                            <div class="flex-1 bg-gray-200 rounded-full h-2">
-                                <div class="bg-blue-500 h-2 rounded-full" style="width: ${intensity}%"></div>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
-            
-            function clearText() {
-                textInput.value = '';
-                updateCounts();
-            }
-            
-            function copyText() {
-                textInput.select();
-                document.execCommand('copy');
-                
-                // Show feedback
-                const originalText = copyBtn.innerHTML;
-                copyBtn.innerHTML = '<i class="fas fa-check mr-1"></i> Copied!';
-                setTimeout(() => {
-                    copyBtn.innerHTML = originalText;
-                }, 2000);
-            }
+            const freq = {};
+            words.forEach(w => {
+                const clean = w.toLowerCase().replace(/[^a-z0-9]/g, '');
+                if (clean.length > 2 && !STOP.has(clean)) freq[clean] = (freq[clean] || 0) + 1;
+            });
+            const top = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 6);
+            const kwList = document.getElementById('kwList');
+            kwList.innerHTML = top.length
+                ? top.map(([w, c]) => `<div class="kw-row"><span>${w}</span><span style="color:var(--accent);">${c}</span></div>`).join('')
+                : '<div style="color:var(--text-muted);font-family:var(--font-mono);font-size:0.78rem;">No words yet</div>';
+        }
+
+        textInput.addEventListener('input', analyze);
+        document.getElementById('upperBtn').addEventListener('click', () => { textInput.value = textInput.value.toUpperCase(); analyze(); });
+        document.getElementById('lowerBtn').addEventListener('click', () => { textInput.value = textInput.value.toLowerCase(); analyze(); });
+        document.getElementById('titleBtn').addEventListener('click', () => {
+            textInput.value = textInput.value.replace(/\w\S*/g, t => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase());
+            analyze();
         });
+        document.getElementById('trimBtn').addEventListener('click', () => {
+            textInput.value = textInput.value.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+            analyze();
+        });
+        document.getElementById('copyBtn').addEventListener('click', async (e) => {
+            try { await navigator.clipboard.writeText(textInput.value); } catch (err) {}
+            e.target.textContent = 'Copied';
+            setTimeout(() => { e.target.textContent = 'Copy'; }, 1200);
+        });
+        document.getElementById('clearBtn').addEventListener('click', () => { textInput.value = ''; analyze(); });
     </script>
 </body>
 </html>

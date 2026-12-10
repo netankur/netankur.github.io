@@ -1,299 +1,554 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="A multiplayer Tic Tac Toe app enables multiple users to play the classic game of noughts and crosses in real time, fostering strategic thinking and friendly competition." />
-  <meta name="author" content="Netankur" />
-  <meta name="keywords" content="Tic Tac Toe">
-  <link rel="icon" type="image/x-icon" href="../home/assets/img/favicon.ico" />
-  <title>Multiplayer Tic Tac Toe</title>
-  <!-- Bootstrap CSS -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <!-- Font Awesome -->
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-  <!-- SweetAlert2 -->
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <style>
-    body {
-      background-color: #f0f8ff;
-      color: #333;
-      font-family: Arial, sans-serif;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Privacy-first Tic-Tac-Toe. Play offline vs Bot, 2-player local, or online with friends using a 4-digit room code and QR share." />
+    <meta name="author" content="NetAnkur" />
+    <meta name="keywords" content="tic tac toe, online tic tac toe, 2 player game, p2p game, NetAnkur">
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://netankur.github.io/tool/tic-tac-toe.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://netankur.github.io/tool/tic-tac-toe.html" />
+    <meta property="og:title" content="Tic-Tac-Toe — NetAnkur" />
+    <meta property="og:description" content="Privacy-first Tic-Tac-Toe. Play offline vs Bot, 2-player local, or online with friends using a 4-digit room code and QR share." />
+    <meta property="og:image" content="https://netankur.github.io/assets/img/og-image.jpg" />
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://netankur.github.io/tool/tic-tac-toe.html" />
+    <meta property="twitter:title" content="Tic-Tac-Toe — NetAnkur" />
+    <meta property="twitter:description" content="Privacy-first Tic-Tac-Toe. Play offline vs Bot, 2-player local, or online with friends using a 4-digit room code and QR share." />
+    <meta property="twitter:image" content="https://netankur.github.io/assets/img/og-image.jpg" />
+    <link rel="icon" type="image/x-icon" href="../home/assets/img/favicon.ico" />
+    <title>Tic-Tac-Toe — NetAnkur</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-    .container {
-      max-width: 700px;
-      margin: 20px auto;
-      padding: 20px;
-    }
+        :root {
+            --bg: #141415;
+            --surface: #19191b;
+            --surface-raised: #232325;
+            --text: #ededed;
+            --text-dim: #a1a1a6;
+            --text-muted: #85858b;
+            --line: rgba(237, 237, 237, 0.14);
+            --line-light: rgba(237, 237, 237, 0.08);
+            --accent: #f59e0b;
+            --accent-ink: #141415;
+            --positive: #4cc38a;
+            --font-ui: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+            --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+        }
 
-    .board {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      grid-gap: 10px;
-      margin: 20px auto;
-    }
+        html, body {
+            font-family: var(--font-ui);
+            font-size: 14px;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
 
-    .cell {
-      width: 100px;
-      height: 100px;
-      background-color: #ffffff;
-      border: 1px solid #dee2e6;
-      border-radius: 8px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-size: 2.5rem;
-      cursor: pointer;
-      transition: transform 0.2s, background-color 0.2s;
-    }
+        .workbench {
+            max-width: 620px;
+            margin: 0 auto;
+            padding: 20px 16px 48px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
 
-    .cell:hover {
-      background-color: #f1f3f5;
-      transform: scale(1.05);
-    }
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--line-light);
+            gap: 10px;
+            flex-wrap: wrap;
+        }
 
-    .cell.taken {
-      cursor: not-allowed;
-    }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            font-weight: 500;
+        }
 
-    .cell.winning {
-      background-color: #4caf50;
-      color: white;
-      animation: highlight 1s infinite alternate;
-    }
+        .brand-mark { color: var(--accent); font-weight: 600; }
+        .brand-credit { font-size: 0.78rem; color: var(--text-muted); font-weight: 400; }
 
-    @keyframes highlight {
-      0% { background-color: #4caf50; }
-      100% { background-color: #66bb6a; }
-    }
+        .mode-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
 
-    .scoreboard {
-      margin-top: 20px;
-      padding: 10px;
-      background-color: #d1c4e9;
-      border-radius: 8px;
-    }
+        .tab {
+            height: 34px;
+            border-radius: 6px;
+            border: 1px solid var(--line-light);
+            background: var(--surface);
+            color: var(--text-dim);
+            font-family: var(--font-ui);
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: background-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
+        }
 
-    .score {
-      font-size: 1.2rem;
-      font-weight: bold;
-    }
+        .tab.active {
+            background: var(--text);
+            color: var(--bg);
+            border-color: transparent;
+            font-weight: 500;
+        }
 
-    .status {
-      margin-top: 20px;
-      font-size: 1.2rem;
-      font-weight: bold;
-    }
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--line-light);
+            border-radius: 10px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
 
-    .btn-connect {
-      margin-top: 10px;
-    }
+        .online-box {
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+        }
 
-    #restart {
-      margin-top: 20px;
-      padding: 10px 20px;
-      font-size: 1rem;
-    }
-  </style>
+        .online-box.show { display: flex; }
+
+        .room-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .input {
+            flex: 1;
+            min-width: 120px;
+            height: 34px;
+            padding: 0 10px;
+            background: var(--bg);
+            border: 1px solid var(--line-light);
+            border-radius: 6px;
+            color: var(--text);
+            font-family: var(--font-mono);
+            font-size: 0.88rem;
+            outline: none;
+        }
+
+        .input:focus { border-color: var(--accent); }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 34px;
+            padding: 0 12px;
+            border-radius: 6px;
+            border: 1px solid var(--line-light);
+            background: var(--surface-raised);
+            color: var(--text);
+            font-family: var(--font-ui);
+            font-size: 0.82rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .btn:hover { background: #2c2c30; border-color: var(--line); }
+        .btn-primary { background: var(--text); color: var(--bg); border-color: transparent; }
+        .btn-primary:hover { background: var(--accent); color: var(--accent-ink); }
+
+        .share-card {
+            display: none;
+            align-items: center;
+            gap: 14px;
+            padding: 12px;
+            background: var(--bg);
+            border: 1px solid var(--line-light);
+            border-radius: 8px;
+            flex-wrap: wrap;
+        }
+
+        .share-card.show { display: flex; }
+
+        .qr-box {
+            background: #ffffff;
+            padding: 6px;
+            border-radius: 6px;
+            display: flex;
+        }
+
+        .scores {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .score-box {
+            background: var(--surface);
+            border: 1px solid var(--line-light);
+            border-radius: 8px;
+            padding: 10px 12px;
+            text-align: center;
+        }
+
+        .score-label { font-size: 0.72rem; color: var(--text-muted); }
+        .score-val {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-size: 1.25rem;
+            font-weight: 500;
+        }
+
+        .status-bar {
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 0.88rem;
+            color: var(--text-dim);
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            max-width: 340px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .cell {
+            aspect-ratio: 1;
+            background: var(--bg);
+            border: 1px solid var(--line-light);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-size: 2.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+            transition: background-color 0.15s var(--ease-out), border-color 0.15s var(--ease-out), transform 0.1s var(--ease-out);
+        }
+
+        .cell:hover:not(.taken) {
+            background: var(--surface-raised);
+            border-color: var(--line);
+        }
+
+        .cell:active:not(.taken) { transform: scale(0.96); }
+        .cell.x { color: var(--accent); }
+        .cell.o { color: var(--positive); }
+        .cell.win {
+            border-color: var(--text);
+            background: var(--surface-raised);
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(14, 14, 16, 0.82);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 1000;
+        }
+
+        .modal-backdrop.show { display: flex; }
+
+        .modal-card {
+            width: 100%;
+            max-width: 360px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .modal-title {
+            font-family: var(--font-mono);
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .modal-opt {
+            width: 100%;
+            height: 42px;
+            justify-content: space-between;
+            padding: 0 14px;
+        }
+    </style>
 </head>
 <body>
-  <div class="container text-center">
-    <h1 class="mb-4"><i class="fas fa-gamepad text-primary"></i> Multiplayer Tic Tac Toe</h1>
+    <div class="workbench">
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-mark">&gt;</span>
+                <span>tic.tac.toe</span>
+                <span class="brand-credit">by NetAnkur</span>
+            </div>
+            <button type="button" class="btn" id="resetBtn">New Round</button>
+        </header>
 
-    <!-- Connection Section -->
-    <div id="connection">
-      <p class="mb-2">Your Peer ID: <span id="peer-id" class="text-primary fw-bold">Fetching...</span></p>
-      <div class="input-group mb-3">
-        <input type="text" id="connect-id" class="form-control" placeholder="Enter Peer ID to connect">
-        <button id="connect-btn" class="btn btn-primary btn-connect">Connect</button>
-      </div>
+        <div class="mode-tabs">
+            <button type="button" class="tab active" data-mode="bot">vs Bot</button>
+            <button type="button" class="tab" data-mode="local">2P Offline</button>
+            <button type="button" class="tab" data-mode="online">Online Room</button>
+        </div>
+
+        <section class="panel online-box" id="onlineBox">
+            <div class="room-row" id="roomControls">
+                <button type="button" class="btn btn-primary" id="createRoomBtn">Create 4-Digit Room</button>
+                <input type="text" id="joinCodeInput" class="input" maxlength="4" placeholder="4-digit code">
+                <button type="button" class="btn" id="joinRoomBtn">Join</button>
+            </div>
+            <div id="netStatus" style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted);">Create a room or enter a 4-digit code to play online.</div>
+            <div class="share-card" id="shareCard">
+                <div class="qr-box" id="qrBox"></div>
+                <div style="flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 6px;">
+                    <div style="font-family: var(--font-mono); font-size: 0.85rem;">Room: <strong id="roomCodeText" style="color: var(--accent);"></strong></div>
+                    <div id="shareUrlText" style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-dim); word-break: break-all;"></div>
+                    <button type="button" class="btn" id="copyLinkBtn" style="align-self: flex-start; height: 28px; font-size: 0.75rem;">Copy Link</button>
+                </div>
+            </div>
+        </section>
+
+        <div class="scores">
+            <div class="score-box"><div class="score-label">Player X</div><div class="score-val" id="scoreX" style="color: var(--accent);">0</div></div>
+            <div class="score-box"><div class="score-label">Draws</div><div class="score-val" id="scoreD">0</div></div>
+            <div class="score-box"><div class="score-label">Player O</div><div class="score-val" id="scoreO" style="color: var(--positive);">0</div></div>
+        </div>
+
+        <section class="panel">
+            <div class="status-bar" id="statusBar">Player X's turn</div>
+            <div class="board" id="board"></div>
+        </section>
     </div>
 
-    <!-- Game Section -->
-    <div id="game" style="display:none;">
-      <div class="board">
-        <div class="cell" data-cell></div>
-        <div class="cell" data-cell></div>
-        <div class="cell" data-cell></div>
-        <div class="cell" data-cell></div>
-        <div class="cell" data-cell></div>
-        <div class="cell" data-cell></div>
-        <div class="cell" data-cell></div>
-        <div class="cell" data-cell></div>
-        <div class="cell" data-cell></div>
-      </div>
-
-      <!-- Scoreboard -->
-      <div class="scoreboard d-flex justify-content-between px-3 py-2">
-        <div class="score" id="player-x-score">Player X: 0</div>
-        <div class="score" id="player-o-score">Player O: 0</div>
-      </div>
-
-      <!-- Status -->
-      <p id="status" class="status">Waiting for opponent...</p>
-
-      <!-- Restart Button -->
-      <button id="restart" class="btn btn-success" style="display:none;"><i class="fas fa-redo"></i> Restart Game</button>
+    <div class="modal-backdrop" id="modeModal">
+        <div class="modal-card">
+            <div class="modal-title">Select Game Mode</div>
+            <button type="button" class="btn modal-opt" data-pick="bot"><span>vs Bot</span><span style="color:var(--text-muted);font-family:var(--font-mono);font-size:0.75rem;">Offline</span></button>
+            <button type="button" class="btn modal-opt" data-pick="local"><span>2P Offline</span><span style="color:var(--text-muted);font-family:var(--font-mono);font-size:0.75rem;">Pass &amp; Play</span></button>
+            <button type="button" class="btn btn-primary modal-opt" data-pick="online"><span>Online Room</span><span style="font-family:var(--font-mono);font-size:0.75rem;">4-Digit / QR</span></button>
+        </div>
     </div>
-  </div>
 
-  <!-- PeerJS -->
-  <script src="https://unpkg.com/peerjs@1.5.0/dist/peerjs.min.js"></script>
-  <script>
-    const peer = new Peer();
-    const cells = document.querySelectorAll('[data-cell]');
-    const statusDisplay = document.getElementById('status');
-    const peerIdDisplay = document.getElementById('peer-id');
-    const connectBtn = document.getElementById('connect-btn');
-    const connectIdInput = document.getElementById('connect-id');
-    const restartButton = document.getElementById('restart');
-    const gameContainer = document.getElementById('game');
-    const connectionContainer = document.getElementById('connection');
-    const playerXScoreDisplay = document.getElementById('player-x-score');
-    const playerOScoreDisplay = document.getElementById('player-o-score');
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+        const WINS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+        let mode = 'bot';
+        let board = Array(9).fill('');
+        let turn = 'X';
+        let lastWinner = 'X';
+        let gameOver = false;
+        let scores = { X: 0, O: 0, D: 0 };
 
-    let conn;
-    let isGameActive = false;
-    let board = ['', '', '', '', '', '', '', '', ''];
-    let currentPlayer = 'X';
-    let playerSymbol;
-    let scores = { X: 0, O: 0 };
+        // Online P2P state
+        let peer = null;
+        let conn = null;
+        let mySymbol = 'X';
 
-    peer.on('open', id => {
-      peerIdDisplay.textContent = id;
-      statusDisplay.textContent = "Share your Peer ID with another player.";
-    });
-
-    connectBtn.addEventListener('click', () => {
-      const remoteId = connectIdInput.value.trim();
-      if (remoteId) {
-        conn = peer.connect(remoteId);
-        setupConnection('host');
-      }
-    });
-
-    peer.on('connection', connection => {
-      conn = connection;
-      setupConnection('guest');
-    });
-
-    function setupConnection(role) {
-      conn.on('open', () => {
-        isGameActive = true;
-        playerSymbol = role === 'host' ? 'X' : 'O';
-        connectionContainer.style.display = 'none';
-        gameContainer.style.display = 'block';
-        statusDisplay.textContent = `You are "${playerSymbol}". ${playerSymbol === 'X' ? "Your turn!" : "Opponent's turn..."}`;
-      });
-
-      conn.on('data', handleIncomingData);
-
-      conn.on('close', () => {
-        Swal.fire({
-          icon: 'warning',
-          title: 'Opponent Disconnected',
-          text: 'The game has ended. Refresh to start a new session!',
-          confirmButtonText: 'OK'
-        });
-        isGameActive = false;
-      });
-    }
-
-    function handleIncomingData(data) {
-      if (data.type === 'move') {
-        board[data.index] = data.symbol;
-        updateBoard();
-        checkGameStatus();
-        currentPlayer = playerSymbol;
-        statusDisplay.textContent = 'Your turn!';
-      }
-    }
-
-    cells.forEach((cell, index) => {
-      cell.addEventListener('click', () => {
-        if (isGameActive && board[index] === '' && currentPlayer === playerSymbol) {
-          board[index] = currentPlayer;
-          updateBoard();
-          checkGameStatus();
-
-          conn.send({ type: 'move', index, symbol: currentPlayer });
-
-          currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
-          statusDisplay.textContent = "Opponent's turn...";
+        function renderBoard(winLine = []) {
+            const el = document.getElementById('board');
+            el.innerHTML = '';
+            board.forEach((val, idx) => {
+                const cell = document.createElement('div');
+                cell.className = `cell ${val ? val.toLowerCase() + ' taken' : ''} ${winLine.includes(idx) ? 'win' : ''}`;
+                cell.textContent = val;
+                cell.addEventListener('click', () => handleMove(idx));
+                el.appendChild(cell);
+            });
         }
-      });
-    });
 
-    function updateBoard() {
-      cells.forEach((cell, index) => {
-        cell.textContent = board[index];
-        cell.classList.toggle('taken', board[index] !== '');
-      });
-    }
-
-    function checkGameStatus() {
-      const winningCombinations = [
-        [0, 1, 2], [3, 4, 5], [6, 7, 8],
-        [0, 3, 6], [1, 4, 7], [2, 5, 8],
-        [0, 4, 8], [2, 4, 6]
-      ];
-
-      let roundWon = false;
-      let winningCombination = null;
-
-      for (const condition of winningCombinations) {
-        const [a, b, c] = condition;
-        if (board[a] && board[a] === board[b] && board[a] === board[c]) {
-          roundWon = true;
-          winningCombination = condition;
-          break;
+        function checkWin(b) {
+            for (const line of WINS) {
+                const [a, c, d] = line;
+                if (b[a] && b[a] === b[c] && b[a] === b[d]) return { winner: b[a], line };
+            }
+            if (b.every(Boolean)) return { winner: 'D', line: [] };
+            return null;
         }
-      }
 
-      if (roundWon) {
-        winningCombination.forEach(index => {
-          cells[index].classList.add('winning');
+        function handleMove(idx, isRemote = false) {
+            if (gameOver || board[idx]) return;
+            if (mode === 'online' && !isRemote) {
+                if (!conn || !conn.open || turn !== mySymbol) return;
+                conn.send({ type: 'move', idx });
+            }
+            if (mode === 'bot' && turn === 'O' && !isRemote) return;
+
+            board[idx] = turn;
+            const res = checkWin(board);
+            if (res) {
+                gameOver = true;
+                if (res.winner === 'X' || res.winner === 'O') lastWinner = res.winner;
+                scores[res.winner]++;
+                document.getElementById('scoreX').textContent = scores.X;
+                document.getElementById('scoreO').textContent = scores.O;
+                document.getElementById('scoreD').textContent = scores.D;
+                document.getElementById('statusBar').textContent = res.winner === 'D' ? "It's a draw!" : `Player ${res.winner} wins!`;
+                renderBoard(res.line);
+                return;
+            }
+
+            turn = turn === 'X' ? 'O' : 'X';
+            document.getElementById('statusBar').textContent = mode === 'online'
+                ? (turn === mySymbol ? 'Your turn' : "Opponent's turn")
+                : `Player ${turn}'s turn`;
+            renderBoard();
+
+            if (mode === 'bot' && turn === 'O' && !gameOver) {
+                setTimeout(botMove, 260);
+            }
+        }
+
+        function botMove() {
+            const empty = board.map((v, i) => v ? null : i).filter(v => v !== null);
+            if (!empty.length) return;
+            // Win or block if possible
+            for (const sym of ['O', 'X']) {
+                for (const idx of empty) {
+                    const copy = [...board];
+                    copy[idx] = sym;
+                    if (checkWin(copy)?.winner === sym) {
+                        handleMove(idx, true);
+                        return;
+                    }
+                }
+            }
+            if (board[4] === '') { handleMove(4, true); return; }
+            handleMove(empty[Math.floor(Math.random() * empty.length)], true);
+        }
+
+        function resetRound(isRemote = false) {
+            board = Array(9).fill('');
+            turn = lastWinner || 'X';
+            gameOver = false;
+            document.getElementById('statusBar').textContent = mode === 'online'
+                ? (turn === mySymbol ? 'Your turn' : "Opponent's turn")
+                : `Player ${turn}'s turn`;
+            renderBoard();
+            if (mode === 'online' && !isRemote && conn && conn.open) {
+                conn.send({ type: 'reset' });
+            }
+            if (mode === 'bot' && turn === 'O') {
+                setTimeout(botMove, 260);
+            }
+        }
+
+        function setupConn(c) {
+            conn = c;
+            conn.on('open', () => {
+                document.getElementById('roomControls').style.display = 'none';
+                document.getElementById('shareCard').classList.remove('show');
+                document.getElementById('netStatus').textContent = `Connected! You are Player ${mySymbol}.`;
+                resetRound(true);
+            });
+            conn.on('data', (data) => {
+                if (data.type === 'move') handleMove(data.idx, true);
+                else if (data.type === 'reset') resetRound(true);
+            });
+            conn.on('close', () => {
+                document.getElementById('roomControls').style.display = 'flex';
+                document.getElementById('netStatus').textContent = 'Opponent disconnected.';
+            });
+        }
+
+        document.getElementById('createRoomBtn').addEventListener('click', () => {
+            const code = String(Math.floor(1000 + Math.random() * 9000));
+            if (peer) peer.destroy();
+            mySymbol = 'X';
+            document.getElementById('netStatus').textContent = 'Creating room...';
+            peer = new Peer(`netankur-ttt-${code}`);
+            peer.on('open', () => {
+                location.hash = code;
+                const url = `${location.origin}${location.pathname}#${code}`;
+                document.getElementById('roomCodeText').textContent = code;
+                document.getElementById('shareUrlText').textContent = url;
+                document.getElementById('qrBox').innerHTML = '';
+                new QRCode(document.getElementById('qrBox'), { text: url, width: 96, height: 96 });
+                document.getElementById('shareCard').classList.add('show');
+                document.getElementById('netStatus').textContent = `Waiting for Player O to join room ${code}...`;
+            });
+            peer.on('connection', (c) => setupConn(c));
         });
 
-        Swal.fire({
-          icon: 'success',
-          title: `${currentPlayer} Wins!`,
-          confirmButtonText: 'Play Again'
-        }).then(resetGame);
+        function joinRoom(code) {
+            if (!/^\d{4}$/.test(code)) return;
+            if (peer) peer.destroy();
+            mySymbol = 'O';
+            document.getElementById('netStatus').textContent = `Joining room ${code}...`;
+            peer = new Peer();
+            peer.on('open', () => {
+                const c = peer.connect(`netankur-ttt-${code}`);
+                setupConn(c);
+            });
+        }
 
-        updateScore(currentPlayer);
-        isGameActive = false;
-        return;
-      }
+        document.getElementById('joinRoomBtn').addEventListener('click', () => {
+            joinRoom(document.getElementById('joinCodeInput').value.trim());
+        });
 
-      if (!board.includes('')) {
-        Swal.fire({
-          icon: 'info',
-          title: `It's a Draw!`,
-          confirmButtonText: 'Play Again'
-        }).then(resetGame);
+        document.getElementById('copyLinkBtn').addEventListener('click', async (e) => {
+            const url = document.getElementById('shareUrlText').textContent;
+            try { await navigator.clipboard.writeText(url); } catch (err) {}
+            e.target.textContent = 'Copied';
+            setTimeout(() => { e.target.textContent = 'Copy Link'; }, 1200);
+        });
 
-        isGameActive = false;
-      }
-    }
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                mode = tab.dataset.mode;
+                document.getElementById('onlineBox').classList.toggle('show', mode === 'online');
+                resetRound(true);
+            });
+        });
 
-    function updateScore(player) {
-      scores[player]++;
-      playerXScoreDisplay.textContent = `Player X: ${scores.X}`;
-      playerOScoreDisplay.textContent = `Player O: ${scores.O}`;
-    }
+        document.getElementById('resetBtn').addEventListener('click', () => resetRound(false));
 
-    function resetGame() {
-      board = ['', '', '', '', '', '', '', '', ''];
-      cells.forEach(cell => {
-        cell.textContent = '';
-        cell.classList.remove('taken', 'winning');
-      });
-      currentPlayer = 'X';
-      isGameActive = true;
-      statusDisplay.textContent = `${playerSymbol === 'X' ? "Your turn!" : "Opponent's turn..."}`;
-    }
-  </script>
+        // Auto-join if URL has #1234, otherwise show mode modal
+        const hashCode = location.hash.replace('#', '').trim();
+        if (/^\d{4}$/.test(hashCode)) {
+            document.querySelector('[data-mode="online"]').click();
+            document.getElementById('joinCodeInput').value = hashCode;
+            joinRoom(hashCode);
+        } else {
+            document.getElementById('modeModal').classList.add('show');
+        }
+
+        document.querySelectorAll('[data-pick]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelector(`[data-mode="${btn.dataset.pick}"]`).click();
+                document.getElementById('modeModal').classList.remove('show');
+            });
+        });
+
+        renderBoard();
+    </script>
 </body>
 </html>
